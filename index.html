@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bitácora Sammy's BBQ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            coal: { 950: "#0b0908", 900: "#141110", 850: "#1d1917", 800: "#26211f", 700: "#38312e" },
+            bbq: { 500: "#f97316", 400: "#fb923c", 600: "#ea580c" }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background: #0b0908; color: #f5f0eb; font-family: system-ui, -apple-system, sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #38312e; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 bg-coal-950/95 backdrop-blur border-b border-coal-800">
+    <div class="max-w-4xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-bbq-500 to-amber-600 flex items-center justify-center text-coal-950 font-black shrink-0 shadow">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.5 2.2c.4 3.2-1.5 5.1-3.1 6.9-1.3 1.5-2.4 2.7-2.4 4.8 0 2.7 2.1 4.9 5 4.9s5-2.2 5-4.9c0-1.6-.7-2.9-1.7-4.1.2 1.4-.5 2.4-1.5 2.7.5-2.2-.3-4.3-2-6.1-.6-.6-1-1.3-.8-4.2z"/></svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm font-extrabold tracking-tight truncate">Sammy's BBQ</h1>
+          <p id="header-sub" class="text-[11px] text-[#b8aba0] truncate">Bitácora Operativa</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <select id="header-day-select" onchange="changeDay(this.value)" class="bg-coal-900 border border-coal-700 text-xs font-bold rounded-xl px-2.5 py-1.5 max-w-[165px] truncate"></select>
+        <button id="btn-next-day" type="button" onclick="createNextDay()" class="bg-bbq-500 hover:bg-bbq-400 active:scale-95 text-coal-950 font-extrabold text-xs px-3 py-1.5 rounded-xl transition whitespace-nowrap shadow">
+          + Siguiente día
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-3.5 pt-4 space-y-4">
+    <!-- VISTA 1: INICIO -->
+    <section id="view-dashboard" class="space-y-4">
+      <div class="bg-gradient-to-br from-coal-900 via-coal-850 to-coal-900 border border-coal-700/80 rounded-3xl p-4 sm:p-5 shadow-xl">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-bbq-400 font-bold">Saldo final real contado</p>
+            <p id="dash-real" class="text-3xl sm:text-4xl font-black tabular-nums mt-0.5">$0</p>
+            <p id="dash-date-label" class="text-xs text-[#b8aba0] mt-1"></p>
+          </div>
+          <span id="dash-diff-badge" class="px-3 py-1 rounded-full text-xs font-extrabold tabular-nums"></span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 mt-4 pt-4 border-t border-coal-700/70">
+          <div>
+            <p class="text-[11px] text-[#b8aba0]">Efectivo</p>
+            <p id="dash-efec" class="text-sm sm:text-base font-extrabold tabular-nums text-emerald-400">$0</p>
+          </div>
+          <div>
+            <p class="text-[11px] text-[#b8aba0]">Banco</p>
+            <p id="dash-banco" class="text-sm sm:text-base font-extrabold tabular-nums text-sky-400">$0</p>
+          </div>
+          <div>
+            <p class="text-[11px] text-[#b8aba0]">Bold neto</p>
+            <p id="dash-bold-neto" class="text-sm sm:text-base font-extrabold tabular-nums text-amber-300">$0</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="bg-coal-900 border border-coal-700/70 rounded-2xl p-3.5">
+          <p class="text-[11px] text-[#b8aba0]">Saldo Inicial</p>
+          <p id="kpi-init" class="text-lg font-extrabold tabular-nums mt-1">$0</p>
+        </div>
+        <div class="bg-coal-900 border border-coal-700/70 rounded-2xl p-3.5">
+          <p class="text-[11px] text-[#b8aba0]">Entradas Reales</p>
+          <p id="kpi-in" class="text-lg font-extrabold tabular-nums text-emerald-400 mt-1">$0</p>
+        </div>
+        <div class="bg-coal-900 border border-coal-700/70 rounded-2xl p-3.5">
+          <p class="text-[11px] text-[#b8aba0]">Salidas Operativas</p>
+          <p id="kpi-out" class="text-lg font-extrabold tabular-nums text-rose-400 mt-1">$0</p>
+        </div>
+        <div class="bg-coal-900 border border-coal-700/70 rounded-2xl p-3.5">
+          <p class="text-[11px] text-[#b8aba0]">Saldo Teórico</p>
+          <p id="kpi-theo" class="text-lg font-extrabold tabular-nums text-bbq-400 mt-1">$0</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button onclick="switchView('registro')" class="bg-bbq-500/15 border border-bbq-500/40 text-bbq-400 hover:bg-bbq-500/25 px-3.5 py-2 rounded-xl text-xs font-bold">Editar este día</button>
+        <button onclick="copyClosureSummary()" class="bg-coal-900 border border-coal-700 hover:bg-coal-800 px-3.5 py-2 rounded-xl text-xs font-bold">Copiar cierre</button>
+        <button onclick="switchView('reportes')" class="bg-coal-900 border border-coal-700 hover:bg-coal-800 px-3.5 py-2 rounded-xl text-xs font-bold">Ver reportes</button>
+      </div>
+
+      <div class="bg-coal-900 border border-coal-700/70 rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-sm font-extrabold">Movimientos del día</h2>
+          <span id="dash-mov-count" class="text-xs text-[#b8aba0] tabular-nums">0</span>
+        </div>
+        <div id="dash-mov-list" class="divide-y divide-coal-800 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- VISTA 2: REGISTRO -->
+    <section id="view-registro" class="hidden space-y-4">
+      <div class="bg-coal-900 border border-coal-700/80 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold">Registro y Edición del Día</h2>
+            <p class="text-xs text-[#b8aba0]">Edita cualquier campo o movimiento: se guarda en automático.</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="copyClosureSummary()" class="bg-coal-800 border border-coal-700 px-3 py-1.5 rounded-xl text-xs font-bold">Copiar</button>
+            <button onclick="persist(); showToast('Guardado en este dispositivo');" class="bg-bbq-500 text-coal-950 px-3 py-1.5 rounded-xl text-xs font-extrabold">Guardar</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="block text-xs">
+            <span class="text-[#b8aba0]">Fecha (ID)</span>
+            <input id="f-id" type="date" onchange="changeDayId(this.value)" class="mt-1 w-full bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-sm tabular-nums" />
+          </label>
+          <label class="block text-xs">
+            <span class="text-[#b8aba0]">Etiqueta fecha</span>
+            <input id="f-fecha" type="text" oninput="updateDayField('fecha', this.value)" class="mt-1 w-full bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-sm" />
+          </label>
+          <label class="block text-xs">
+            <span class="text-[#b8aba0]">Día operación</span>
+            <input id="f-dia" type="text" oninput="updateDayField('dia', this.value)" class="mt-1 w-full bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-sm" />
+          </label>
+          <label class="block text-xs">
+            <span class="text-[#b8aba0]">Estado</span>
+            <select id="f-status" onchange="updateDayField('status', this.value)" class="mt-1 w-full bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-sm">
+              <option value="abierto">Abierto</option>
+              <option value="cerrado">Cerrado</option>
+            </select>
+          </label>
+          <label class="block text-xs">
+            <span class="text-[#b8aba0]">Saldo inicial real</span>
+            <input id="f-saldoInicial" type="number" oninput="updateNumField('saldoInicial', this.value)" class="mt-1 w-full bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-sm tabular-nums" />
+          </label>
+          <label class="block text-xs">
+            <span class="text-[#b8aba0]">Efectivo físico</span>
+            <input id="f-efectivoCierre" type="number" oninput="updateNumField('efectivoCierre', this.value)" class="mt-1 w-full bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-sm tabular-nums" />
+          </label>
+          <label class="block text-xs">
+            <span class="text-[#b8aba0]">Cuenta bancaria</span>
+            <input id="f-bancoCierre" type="number" oninput="updateNumField('bancoCierre', this.value)" class="mt-1 w-full bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-sm tabular-nums" />
+          </label>
+          <label class="block text-xs">
+            <span class="text-[#b8aba0]">Bold pendiente bruto</span>
+            <input id="f-boldPendienteBruto" type="number" oninput="updateNumField('boldPendienteBruto', this.value)" class="mt-1 w-full bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-sm tabular-nums" />
+          </label>
+          <label class="block text-xs">
+            <span class="text-[#b8aba0]">Comisión Bold (%)</span>
+            <input id="f-boldPctDesc" type="number" step="0.01" oninput="updateNumField('boldPctDesc', this.value)" class="mt-1 w-full bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-sm tabular-nums" />
+          </label>
+          <label class="block text-xs">
+            <span class="text-[#b8aba0]">Ajuste (+/-)</span>
+            <input id="f-ajuste" type="number" oninput="updateNumField('ajuste', this.value)" class="mt-1 w-full bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-sm tabular-nums" />
+          </label>
+        </div>
+
+        <label class="block text-xs">
+          <span class="text-[#b8aba0]">Notas finales</span>
+          <textarea id="f-notas" rows="2" oninput="updateDayField('notas', this.value)" class="mt-1 w-full bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-sm"></textarea>
+        </label>
+      </div>
+
+      <form onsubmit="addMovement(event)" class="bg-coal-900 border border-coal-700/80 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-extrabold">Agregar movimiento</h3>
+          <div class="flex items-center gap-2">
+            <span id="m-direction-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold tabular-nums"></span>
+            <span class="text-[11px] text-[#b8aba0]">En Terceros, Entrada/Salida define el signo.</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5">
+          <select id="m-bucket" onchange="onBucketChange()" class="bg-coal-950 border border-coal-700 rounded-xl px-2.5 py-2 text-xs">
+            <option value="ingresos">Ingreso</option>
+            <option value="compras">Compra</option>
+            <option value="nomina">Nómina</option>
+            <option value="otrosGastos">Otro gasto</option>
+            <option value="personales">Personal</option>
+            <option value="terceros">Terceros</option>
+          </select>
+          <input id="m-desc" type="text" required placeholder="Concepto / detalle (ej. Préstamo Silvio)" class="bg-coal-950 border border-coal-700 rounded-xl px-2.5 py-2 text-xs" />
+          <input id="m-monto" type="number" required min="0" step="1" placeholder="Monto COP" class="bg-coal-950 border border-coal-700 rounded-xl px-2.5 py-2 text-xs tabular-nums" />
+          <select id="m-cat" onchange="updateDirectionBadge()" class="bg-coal-950 border border-coal-700 rounded-xl px-2.5 py-2 text-xs"></select>
+          <select id="m-medio" onchange="toggleMixtoFields()" class="bg-coal-950 border border-coal-700 rounded-xl px-2.5 py-2 text-xs">
+            <option value="Efectivo">Efectivo</option>
+            <option value="Transferencia">Transferencia</option>
+            <option value="Mixto">Mixto (Efec + Transf)</option>
+            <option value="Tarjeta de débito">Tarjeta de débito</option>
+            <option value="Bold">Bold</option>
+          </select>
+          <button type="submit" class="bg-bbq-500 hover:bg-bbq-400 text-coal-950 font-extrabold rounded-xl px-3 py-2 text-xs">Agregar</button>
+        </div>
+
+        <div id="m-terceros-row" class="hidden grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 bg-coal-950/60 border border-sky-500/30 rounded-xl p-3">
+          <label class="block text-[11px]">
+            <span class="text-sky-300 font-bold">¿Tocó la operación de Sammy's?</span>
+            <select id="m-tercero-destino" class="mt-1 w-full bg-coal-900 border border-coal-700 rounded-xl px-3 py-1.5 text-xs">
+              <option value="externo">Pasamanos externo (no tocó Sammy's)</option>
+              <option value="sammy">Usado en Sammy's (entró/salió del local)</option>
+            </select>
+          </label>
+          <label class="block text-[11px]">
+            <span class="text-[#b8aba0] font-bold">Persona / Referencia (opcional)</span>
+            <input id="m-tercero-ref" type="text" placeholder="Ej. Vecino agua, Silvio, Marta..." class="mt-1 w-full bg-coal-900 border border-coal-700 rounded-xl px-3 py-1.5 text-xs" />
+          </label>
+        </div>
+
+        <div id="m-mixto-row" class="hidden grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 bg-coal-950/60 border border-bbq-500/30 rounded-xl p-3">
+          <label class="block text-[11px]">
+            <span class="text-emerald-400 font-bold">Parte en Efectivo (COP)</span>
+            <input id="m-mixto-efec" type="number" min="0" step="1" oninput="syncMixtoTotal()" placeholder="0" class="mt-1 w-full bg-coal-900 border border-coal-700 rounded-xl px-3 py-1.5 text-xs tabular-nums" />
+          </label>
+          <label class="block text-[11px]">
+            <span class="text-sky-400 font-bold">Parte en Transferencia (COP)</span>
+            <input id="m-mixto-transf" type="number" min="0" step="1" oninput="syncMixtoTotal()" placeholder="0" class="mt-1 w-full bg-coal-900 border border-coal-700 rounded-xl px-3 py-1.5 text-xs tabular-nums" />
+          </label>
+        </div>
+
+        <div id="m-custom-cat-row" class="hidden flex flex-wrap items-center gap-2 pt-1">
+          <input id="m-new-cat" type="text" placeholder="Nueva categoría (ej. Emis, Parqueadero, Colegio...)" class="flex-1 min-w-[200px] bg-coal-950 border border-coal-700 rounded-xl px-3 py-1.5 text-xs" />
+          <button type="button" onclick="addCustomCategoryFromForm()" class="bg-coal-800 hover:bg-coal-700 border border-bbq-500/40 text-bbq-400 font-bold rounded-xl px-3 py-1.5 text-xs">+ Guardar categoría</button>
+        </div>
+      </form>
+
+      <div id="reg-buckets" class="space-y-3"></div>
+    </section>
+
+    <!-- VISTA 3: GASTOS -->
+    <section id="view-gastos" class="hidden space-y-4">
+      <div class="bg-coal-900 border border-coal-700/80 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-extrabold">Gastos del Día</h2>
+          <div class="flex flex-wrap gap-1.5" id="gastos-chips"></div>
+        </div>
+        <div id="gastos-list" class="divide-y divide-coal-800 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- VISTA 4: HISTORIAL -->
+    <section id="view-historial" class="hidden space-y-4">
+      <div class="bg-coal-900 border border-coal-700/80 rounded-2xl p-4 grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+        <select id="hist-year" onchange="renderHistory()" class="bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-xs font-bold"></select>
+        <select id="hist-month" onchange="renderHistory()" class="bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-xs font-bold"></select>
+        <select id="hist-status" onchange="renderHistory()" class="bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-xs">
+          <option value="all">Todos los estados</option>
+          <option value="cerrado">Cerrados</option>
+          <option value="abierto">Abiertos</option>
+        </select>
+        <input id="hist-from" type="date" onchange="renderHistory()" class="bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-xs tabular-nums" />
+        <input id="hist-to" type="date" onchange="renderHistory()" class="bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-xs tabular-nums" />
+      </div>
+      <div id="hist-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- VISTA 5: REPORTES -->
+    <section id="view-reportes" class="hidden space-y-4">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="rep-kpis"></div>
+
+      <!-- Capital operativo estimado -->
+      <div class="bg-gradient-to-br from-coal-900 via-coal-850 to-coal-900 border border-bbq-500/40 rounded-3xl p-4 space-y-3 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-bbq-400 font-bold">Posición real (no solo flujo)</p>
+            <h2 class="text-base font-extrabold">Capital operativo estimado</h2>
+          </div>
+          <p id="rep-capital-total" class="text-2xl font-black tabular-nums text-emerald-400">$0</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <div class="bg-coal-950/70 border border-coal-800 rounded-2xl p-3">
+            <p class="text-[#b8aba0]">Último cierre real</p>
+            <p id="rep-cap-cash" class="text-sm font-extrabold tabular-nums mt-0.5">$0</p>
+          </div>
+          <label class="bg-coal-950/70 border border-coal-800 rounded-2xl p-3 block">
+            <span class="text-[#b8aba0]">Inventario en mano (COP)</span>
+            <input id="rep-inv-input" type="number" min="0" step="1000" oninput="updateInventoryEstimate(this.value)" class="mt-1 w-full bg-coal-900 border border-coal-700 rounded-xl px-2.5 py-1 text-sm font-extrabold tabular-nums text-bbq-400" />
+          </label>
+          <div class="bg-coal-950/70 border border-coal-800 rounded-2xl p-3">
+            <p class="text-[#b8aba0]">Por cobrar activos (terceros)</p>
+            <p id="rep-cap-receivables" class="text-sm font-extrabold tabular-nums text-sky-400 mt-0.5">$0</p>
+          </div>
+        </div>
+        <div id="rep-receivables-detail" class="flex flex-wrap gap-2 text-[11px] text-[#b8aba0]"></div>
+      </div>
+
+      <!-- Terceros: Pasamanos externo vs Sammy's -->
+      <div class="bg-coal-900 border border-sky-500/30 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold text-sky-300">Terceros: Pasamanos Externo vs. Sammy's</h2>
+            <p class="text-[11px] text-[#b8aba0]">Entradas/salidas externas que pasan por caja o cuenta sin alterar el margen real del local</p>
+          </div>
+          <span id="rep-terceros-net-badge" class="text-xs font-extrabold tabular-nums text-sky-300">Neto: $0</span>
+        </div>
+        <div id="rep-terceros-summary" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs"></div>
+      </div>
+
+      <!-- Filtro Año / Mes + Rango -->
+      <div class="bg-coal-900 border border-coal-700/80 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="rep-year" onchange="onReportPeriodChange()" class="bg-coal-950 border border-coal-700 rounded-xl px-3 py-1.5 text-xs font-bold"></select>
+          <select id="rep-month" onchange="renderReports()" class="bg-coal-950 border border-coal-700 rounded-xl px-3 py-1.5 text-xs font-bold"></select>
+          <div class="flex items-center gap-1">
+            <button data-range="7" onclick="setReportRange(7)" class="rep-range-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-coal-800 text-[#b8aba0]">7d</button>
+            <button data-range="14" onclick="setReportRange(14)" class="rep-range-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-coal-800 text-[#b8aba0]">14d</button>
+            <button data-range="all" onclick="setReportRange('all')" class="rep-range-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-bbq-500 text-coal-950">Todo</button>
+          </div>
+        </div>
+        <button type="button" onclick="copyRangeReport()" class="bg-coal-800 hover:bg-coal-700 border border-coal-700 px-3 py-1.5 rounded-xl text-xs font-bold">Copiar corte</button>
+      </div>
+
+      <div class="bg-gradient-to-br from-coal-900 via-coal-850 to-coal-900 border border-coal-700/80 rounded-3xl p-4 sm:p-5 space-y-3 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold">Flujo Diario: Entradas vs Salidas</h2>
+            <p id="rep-chart-sub" class="text-[11px] text-[#b8aba0]">Terceros excluidos · Devoluciones restan ventas</p>
+          </div>
+          <span id="rep-net-pill" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold tabular-nums"></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-4 text-[11px] text-[#b8aba0]">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>Entradas netas del día</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>Salidas operativas</span>
+        </div>
+        <div id="rep-chart" class="w-full overflow-x-auto"></div>
+      </div>
+
+      <div class="bg-coal-900 border border-coal-700/80 rounded-3xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold">Caja Real vs. Saldo Teórico</h2>
+            <p class="text-[11px] text-[#b8aba0]">Detecta descuadres, mermas o movimientos no anotados</p>
+          </div>
+          <span id="rep-diff-summary" class="text-xs font-extrabold tabular-nums text-amber-300"></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-4 text-[11px] text-[#b8aba0]">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-bbq-400"></span>Real contado</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>Teórico</span>
+        </div>
+        <div id="rep-cash-chart" class="w-full overflow-x-auto"></div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-coal-900 border border-coal-700/80 rounded-2xl p-4 space-y-3">
+          <h2 class="text-sm font-extrabold">Negocio vs. Gastos Personales</h2>
+          <div id="rep-biz-personal" class="space-y-2.5 text-xs"></div>
+        </div>
+        <div class="bg-coal-900 border border-coal-700/80 rounded-2xl p-4 space-y-3">
+          <h2 class="text-sm font-extrabold">Liquidez y Bold (Último cierre del corte)</h2>
+          <div id="rep-liquidity" class="space-y-2.5 text-xs"></div>
+        </div>
+      </div>
+
+      <div class="bg-coal-900 border border-coal-700/80 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold">Salidas Operativas por Medio de Pago</h2>
+          <span class="text-[11px] text-[#b8aba0]">Desglosa automático los pagos Mixtos</span>
+        </div>
+        <div id="rep-medios" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+      </div>
+
+      <div class="bg-coal-900 border border-coal-700/80 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold">Rendimiento por Día de la Semana</h2>
+          <span class="text-[11px] text-[#b8aba0]">Promedio entradas vs salidas</span>
+        </div>
+        <div id="rep-weekday" class="grid grid-cols-2 sm:grid-cols-7 gap-2 text-xs"></div>
+      </div>
+
+      <div class="bg-coal-900 border border-coal-700/80 rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold">Semáforo de Conciliación</h2>
+          <span id="rep-alerts-count" class="text-xs font-extrabold tabular-nums text-amber-300">0 alertas</span>
+        </div>
+        <div id="rep-alerts" class="divide-y divide-coal-800 text-xs"></div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-coal-900 border border-coal-700/80 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold">Gastos por Categoría (Corte)</h2>
+            <span id="rep-cat-total" class="text-xs font-extrabold text-rose-400 tabular-nums">$0</span>
+          </div>
+          <div id="rep-cats" class="space-y-2.5 text-xs"></div>
+        </div>
+        <div class="bg-coal-900 border border-coal-700/80 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold">Resumen Diario</h2>
+            <span class="text-[11px] text-[#b8aba0]">Utilidad neta y cierre</span>
+          </div>
+          <div id="rep-days" class="divide-y divide-coal-800 text-xs max-h-80 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 6: AJUSTES -->
+    <section id="view-ajustes" class="hidden space-y-4">
+      <div class="bg-coal-900 border border-coal-700/80 rounded-2xl p-4 space-y-3">
+        <h2 class="text-base font-extrabold">Respaldo y Ajustes</h2>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="exportJson()" class="bg-bbq-500 text-coal-950 font-extrabold px-4 py-2 rounded-xl text-xs">Exportar JSON</button>
+          <label class="bg-coal-800 border border-coal-700 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">
+            Importar JSON
+            <input type="file" accept="application/json,.json" onchange="importJson(event)" class="hidden" />
+          </label>
+          <button onclick="restoreBaseDays()" class="bg-coal-800 border border-coal-700 px-4 py-2 rounded-xl text-xs font-bold">Restaurar base 1–24 dic</button>
+          <button onclick="resetAllData()" class="bg-rose-500/15 border border-rose-500/40 text-rose-300 px-4 py-2 rounded-xl text-xs font-bold">Borrar todo</button>
+        </div>
+        <p id="storage-info" class="text-xs text-[#b8aba0]"></p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-coal-900 border border-coal-700/80 rounded-2xl p-4 space-y-3">
+          <h3 class="text-sm font-extrabold">Categorías · Otros gastos (negocio)</h3>
+          <div class="flex gap-2">
+            <input id="cfg-otros-input" type="text" placeholder="Nueva categoría..." class="flex-1 bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-xs" />
+            <button type="button" onclick="addConfigCategory('otrosGastos', 'cfg-otros-input')" class="bg-bbq-500 text-coal-950 font-extrabold px-3 py-2 rounded-xl text-xs">Agregar</button>
+          </div>
+          <div id="cfg-otros-list" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="bg-coal-900 border border-coal-700/80 rounded-2xl p-4 space-y-3">
+          <h3 class="text-sm font-extrabold">Categorías · Gastos personales</h3>
+          <div class="flex gap-2">
+            <input id="cfg-pers-input" type="text" placeholder="Nueva categoría..." class="flex-1 bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-xs" />
+            <button type="button" onclick="addConfigCategory('personales', 'cfg-pers-input')" class="bg-bbq-500 text-coal-950 font-extrabold px-3 py-2 rounded-xl text-xs">Agregar</button>
+          </div>
+          <div id="cfg-pers-list" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM NAV -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-coal-950/95 backdrop-blur border-t border-coal-800">
+    <div class="max-w-4xl mx-auto grid grid-cols-6 text-[11px] font-bold">
+      <button data-nav="dashboard" onclick="switchView('dashboard')" class="py-2.5 flex flex-col items-center gap-0.5 text-bbq-400"><span>Inicio</span></button>
+      <button data-nav="registro" onclick="switchView('registro')" class="py-2.5 flex flex-col items-center gap-0.5 text-[#b8aba0]"><span>Registro</span></button>
+      <button data-nav="gastos" onclick="switchView('gastos')" class="py-2.5 flex flex-col items-center gap-0.5 text-[#b8aba0]"><span>Gastos</span></button>
+      <button data-nav="historial" onclick="switchView('historial')" class="py-2.5 flex flex-col items-center gap-0.5 text-[#b8aba0]"><span>Historial</span></button>
+      <button data-nav="reportes" onclick="switchView('reportes')" class="py-2.5 flex flex-col items-center gap-0.5 text-[#b8aba0]"><span>Reportes</span></button>
+      <button data-nav="ajustes" onclick="switchView('ajustes')" class="py-2.5 flex flex-col items-center gap-0.5 text-[#b8aba0]"><span>Ajustes</span></button>
+    </div>
+  </nav>
+
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-coal-800 border border-bbq-500/50 text-white text-xs font-bold px-4 py-2 rounded-full shadow-xl opacity-0 pointer-events-none transition-opacity"></div>
+
+  <script>
+    const STORAGE_KEY = "sammys_bbq_bitacora_v7_2";
+    const LEGACY_KEYS = ["sammys_bbq_bitacora_v7_1", "sammys_bbq_bitacora_v7", "sammys_bbq_bitacora_dic2026_v6", "sammys_bbq_bitacora_dic2026_v5", "sammys_bbq_bitacora_dic2026_v4", "sammys_bbq_bitacora_dic2026_v3", "sammys_bbq_bitacora_dic2026_v2", "sammys_bbq_bitacora_dic2026_v1", "sammys_bbq_bitacora_dec2026"];
+    const MONTH_NAMES = {
+      "01": "Enero", "02": "Febrero", "03": "Marzo", "04": "Abril",
+      "05": "Mayo", "06": "Junio", "07": "Julio", "08": "Agosto",
+      "09": "Septiembre", "10": "Octubre", "11": "Noviembre", "12": "Diciembre"
+    };
+
+    const BASE_CATEGORIES = {
+      ingresos: ["Ventas mostrador", "Bold liquidación", "Transferencia", "Otro ingreso", "Devolución venta"],
+      compras: ["Carnes / BBQ", "Insumos / Salsas", "Empaques", "Bebidas", "Mercado"],
+      nomina: ["Nómina general / Equipo", "Cocina / Parrilla", "Caja / Atención", "Domicilios", "Apoyo evento"],
+      otrosGastos: [
+        "Servicios",
+        "Arriendo y administración",
+        "Marketing y redes",
+        "Transporte, parqueo y logística",
+        "Mantenimiento y dotación",
+        "Software, POS y comisiones",
+        "Vueltos y devoluciones",
+        "Trámites, legal y contabilidad"
+      ],
+      personales: [
+        "Hogar y familia",
+        "Salud y bienestar",
+        "Transporte personal",
+        "Retiros / ocio"
+      ],
+      terceros: ["Entrada", "Salida"]
+    };
+
+    const BUCKET_LABELS = {
+      ingresos: "Ingresos",
+      compras: "Compras",
+      nomina: "Nómina",
+      otrosGastos: "Otros gastos",
+      personales: "Personales",
+      terceros: "Terceros"
+    };
+
+    function resolveMovementSign(bucket, cat, monto) {
+      const abs = Math.abs(Number(monto) || 0);
+      if (bucket === "ingresos") return cat === "Devolución venta" ? -abs : abs;
+      if (bucket === "terceros") return cat === "Salida" ? -abs : abs;
+      return abs;
+    }
+
+    function isCashInflow(bucket, cat) {
+      if (bucket === "ingresos") return cat !== "Devolución venta";
+      if (bucket === "terceros") return cat !== "Salida";
+      return false;
+    }
+
+    const m = (id, desc, monto, cat, medio, ef, tr, destinoTercero, personaRef) => {
+      const obj = { id, desc, monto, cat, medio: medio || "Efectivo" };
+      if (medio === "Mixto") { obj.montoEfectivo = ef || 0; obj.montoTransferencia = tr || 0; }
+      if (destinoTercero) obj.destinoTercero = destinoTercero;
+      if (personaRef) obj.personaRef = personaRef;
+      return obj;
+    };
+
+    function buildBaseDays() {
+      return [
+        {
+          id: "2026-12-01", fecha: "1 de diciembre", dia: "Martes", status: "cerrado",
+          saldoInicial: 4408898, efectivoCierre: 550000, bancoCierre: 4581753,
+          boldPendienteBruto: 400000, boldPctDesc: 14.76, ajuste: 2307,
+          notas: "Error 1 y 3 corregidos: préstamo suegro ($700k) en terceros; domicilios $41.800.",
+          ingresos: [
+            m("d1-i1", "Transferencias recibidas en cuenta (23 movs)", 1699560, "Transferencia", "Transferencia"),
+            m("d1-i2", "Efectivo recibido por ventas", 855000, "Ventas mostrador", "Efectivo")
+          ],
+          compras: [
+            m("d1-c1", "Calypso", 759903, "Carnes / BBQ", "Mixto", 600000, 159903),
+            m("d1-c2", "Carbón", 37000, "Insumos / Salsas", "Efectivo"),
+            m("d1-c3", "Bollos Mateo", 110000, "Insumos / Salsas", "Transferencia"),
+            m("d1-c4", "D1", 68120, "Mercado", "Tarjeta de débito"),
+            m("d1-c5", "D1", 400, "Mercado", "Efectivo"),
+            m("d1-c6", "Carnecol", 119436, "Carnes / BBQ", "Tarjeta de débito"),
+            m("d1-c7", "Ara", 74043, "Mercado", "Tarjeta de débito"),
+            m("d1-c8", "Carnecol domi", 79352, "Carnes / BBQ", "Tarjeta de débito"),
+            m("d1-c9", "Sotillo bebidas", 114000, "Bebidas", "Transferencia"),
+            m("d1-c10", "Surti express", 63300, "Insumos / Salsas", "Transferencia")
+          ],
+          nomina: [m("d1-n1", "Pago total empleados (base + propinas)", 351500, "Nómina general / Equipo", "Mixto", 310000, 41500)],
+          otrosGastos: [
+            m("d1-o1", "Cortesía reserva", 16300, "Servicios", "Efectivo"),
+            m("d1-o2", "Domi Sotillo bebidas", 8000, "Transporte, parqueo y logística", "Transferencia"),
+            m("d1-o3", "Domicilios (7 movs, corregido)", 41800, "Transporte, parqueo y logística", "Transferencia"),
+            m("d1-o4", "Vueltos a clientes (TRF)", 65500, "Vueltos y devoluciones", "Transferencia"),
+            m("d1-o5", "Vueltos a clientes (EF)", 33000, "Vueltos y devoluciones", "Efectivo")
+          ],
+          personales: [
+            m("d1-p1", "Desayuno", 8000, "Retiros / ocio", "Efectivo"),
+            m("d1-p2", "Carnecol", 32319, "Hogar y familia", "Transferencia"),
+            m("d1-p3", "Mariana", 2600, "Hogar y familia", "Efectivo"),
+            m("d1-p4", "Gas suegro (cuota nevera)", 168327, "Hogar y familia", "Tarjeta de débito"),
+            m("d1-p5", "Valerie cuñada", 18000, "Hogar y familia", "Transferencia"),
+            m("d1-p6", "Cafetería colegio niños", 200000, "Hogar y familia", "Transferencia"),
+            m("d1-p7", "Smartfit", 109712, "Salud y bienestar", "Tarjeta de débito"),
+            m("d1-p8", "Zelo group", 3000, "Retiros / ocio", "Tarjeta de débito"),
+            m("d1-p9", "Colsanitas", 33600, "Salud y bienestar", "Tarjeta de débito"),
+            m("d1-p10", "Rappi medicina", 16800, "Salud y bienestar", "Tarjeta de débito")
+          ],
+          terceros: [
+            m("d1-t1", "Pago préstamo suegro (cobro, no venta)", 700000, "Entrada", "Transferencia", 0, 0, "sammy", "Suegro"),
+            m("d1-t2", "Suegro envía para gas", 100000, "Entrada", "Transferencia", 0, 0, "externo", "Suegro"),
+            m("d1-t3", "Pago servicio gas suegro", -100000, "Salida", "Transferencia", 0, 0, "externo", "Suegro")
+          ]
+        },
+        {
+          id: "2026-12-02", fecha: "2 de diciembre", dia: "Miércoles", status: "cerrado",
+          saldoInicial: 5131753, efectivoCierre: 9600, bancoCierre: 3484509,
+          boldPendienteBruto: 71500, boldPctDesc: 15.07, ajuste: 1559,
+          notas: "",
+          ingresos: [
+            m("d2-i1", "Transferencias recibidas en cuenta", 487300, "Transferencia", "Transferencia"),
+            m("d2-i2", "Efectivo recibido por ventas", 57000, "Ventas mostrador", "Efectivo"),
+            m("d2-i3", "Bold recibido", 340974, "Bold liquidación", "Bold")
+          ],
+          compras: [
+            m("d2-c1", "Calypso", 1195100, "Carnes / BBQ", "Mixto", 400000, 795100),
+            m("d2-c2", "Carbón", 70000, "Insumos / Salsas", "Efectivo"),
+            m("d2-c3", "D1", 3350, "Mercado", "Efectivo"),
+            m("d2-c4", "D1", 8700, "Mercado", "Tarjeta de débito"),
+            m("d2-c5", "Ara", 54251, "Mercado", "Tarjeta de débito"),
+            m("d2-c6", "Fruvecol", 4968, "Mercado", "Tarjeta de débito"),
+            m("d2-c7", "Rappi Pricesmart", 36720, "Mercado", "Tarjeta de débito"),
+            m("d2-c8", "Levitica bebidas", 243700, "Bebidas", "Transferencia"),
+            m("d2-c9", "Hielo", 20000, "Insumos / Salsas", "Transferencia"),
+            m("d2-c10", "Frua", 135800, "Insumos / Salsas", "Transferencia")
+          ],
+          nomina: [m("d2-n1", "Pago total empleados", 190000, "Nómina general / Equipo", "Mixto", 50000, 140000)],
+          otrosGastos: [
+            m("d2-o1", "Facebook ads", 275763, "Marketing y redes", "Transferencia"),
+            m("d2-o2", "Gasolina", 50000, "Transporte, parqueo y logística", "Tarjeta de débito"),
+            m("d2-o3", "Toma eléctrico", 7000, "Mantenimiento y dotación", "Efectivo"),
+            m("d2-o4", "Domicilios", 23000, "Transporte, parqueo y logística", "Transferencia"),
+            m("d2-o5", "Vuelto a cliente", 3000, "Vueltos y devoluciones", "Efectivo")
+          ],
+          personales: [
+            m("d2-p1", "Desayuno", 16000, "Retiros / ocio", "Efectivo"),
+            m("d2-p2", "D1", 6250, "Hogar y familia", "Efectivo"),
+            m("d2-p3", "Rappi medicina", 15485, "Salud y bienestar", "Tarjeta de débito"),
+            m("d2-p4", "Uñas Stefy", 25000, "Retiros / ocio", "Transferencia"),
+            m("d2-p5", "Rappi almuerzo", 33500, "Hogar y familia", "Tarjeta de débito"),
+            m("d2-p6", "Ara", 23290, "Hogar y familia", "Tarjeta de débito"),
+            m("d2-p7", "Stefy", 43000, "Hogar y familia", "Efectivo"),
+            m("d2-p8", "Cena", 18000, "Retiros / ocio", "Transferencia"),
+            m("d2-p9", "Indrive", 7500, "Transporte personal", "Transferencia"),
+            m("d2-p10", "Rappi", 15100, "Hogar y familia", "Tarjeta de débito")
+          ],
+          terceros: []
+        },
+        {
+          id: "2026-12-03", fecha: "3 de diciembre", dia: "Jueves", status: "cerrado",
+          saldoInicial: 3494109, efectivoCierre: 10400, bancoCierre: 3623264,
+          boldPendienteBruto: 31800, boldPctDesc: 15.54, ajuste: -199,
+          notas: "Ara 1 se denomina a compra general repartida entre negocio y casa.",
+          ingresos: [
+            m("d3-i1", "Transferencias recibidas en cuenta", 871000, "Transferencia", "Transferencia"),
+            m("d3-i2", "Efectivo recibido por ventas", 111000, "Ventas mostrador", "Efectivo"),
+            m("d3-i3", "Bold recibido", 60727, "Bold liquidación", "Bold")
+          ],
+          compras: [
+            m("d3-c1", "Ara 1", 34260, "Mercado", "Tarjeta de débito"),
+            m("d3-c2", "Carnecol", 39988, "Carnes / BBQ", "Tarjeta de débito"),
+            m("d3-c3", "Countryplast", 69300, "Empaques", "Transferencia"),
+            m("d3-c4", "Litoral", 104800, "Insumos / Salsas", "Transferencia"),
+            m("d3-c5", "Kilos Willy", 152111, "Carnes / BBQ", "Transferencia"),
+            m("d3-c6", "Surti express (desechables)", 52500, "Empaques", "Transferencia")
+          ],
+          nomina: [m("d3-n1", "Pago empleados (base)", 240000, "Nómina general / Equipo", "Mixto", 110000, 130000)],
+          otrosGastos: [
+            m("d3-o1", "Revisión eléctrica", 15000, "Mantenimiento y dotación", "Transferencia"),
+            m("d3-o2", "Domi", 7000, "Transporte, parqueo y logística", "Transferencia"),
+            m("d3-o3", "Vuelto a cliente", 27100, "Vueltos y devoluciones", "Transferencia")
+          ],
+          personales: [
+            m("d3-p1", "Plan celular Stefy", 53900, "Hogar y familia", "Tarjeta de débito"),
+            m("d3-p2", "Ara 1", 15000, "Hogar y familia", "Efectivo"),
+            m("d3-p3", "Carnecol", 30014, "Hogar y familia", "Tarjeta de débito"),
+            m("d3-p4", "Stefy", 62000, "Hogar y familia", "Transferencia")
+          ],
+          terceros: []
+        },
+        {
+          id: "2026-12-04", fecha: "4 de diciembre", dia: "Viernes", status: "cerrado",
+          saldoInicial: 3633664, efectivoCierre: 609000, bancoCierre: 3733703,
+          boldPendienteBruto: 0, boldPctDesc: 15.07, ajuste: 800,
+          notas: "Vuelto de 1k con préstamo de empleada (netea en terceros).",
+          ingresos: [
+            m("d4-i1", "Transferencias recibidas en cuenta", 780500, "Transferencia", "Transferencia"),
+            m("d4-i2", "Efectivo recibido por ventas", 767000, "Ventas mostrador", "Efectivo"),
+            m("d4-i3", "Bold recibido", 26859, "Bold liquidación", "Bold")
+          ],
+          compras: [
+            m("d4-c1", "Ara (Alexandra)", 32585, "Mercado", "Transferencia"),
+            m("d4-c2", "Rappi Pricesmart", 170000, "Mercado", "Transferencia"),
+            m("d4-c3", "Carnecol", 91864, "Carnes / BBQ", "Transferencia")
+          ],
+          nomina: [m("d4-n1", "Pago total empleados", 241600, "Nómina general / Equipo", "Mixto", 166600, 75000)],
+          otrosGastos: [
+            m("d4-o1", "Arreglo fluido eléctrico", 100000, "Mantenimiento y dotación", "Transferencia"),
+            m("d4-o2", "Domi compra Pricesmart", 18236, "Transporte, parqueo y logística", "Transferencia"),
+            m("d4-o3", "Gasolina", 30000, "Transporte, parqueo y logística", "Tarjeta de débito"),
+            m("d4-o4", "Vuelto a cliente (TRF)", 26300, "Vueltos y devoluciones", "Transferencia"),
+            m("d4-o5", "Vueltos a clientes (EF)", 2200, "Vueltos y devoluciones", "Efectivo")
+          ],
+          personales: [
+            m("d4-p1", "Rappi", 36750, "Hogar y familia", "Tarjeta de débito"),
+            m("d4-p2", "Rappi shampoo", 43450, "Hogar y familia", "Tarjeta de débito"),
+            m("d4-p3", "Almuerzo", 21000, "Retiros / ocio", "Transferencia"),
+            m("d4-p4", "Desayuno", 15000, "Retiros / ocio", "Transferencia"),
+            m("d4-p5", "Ara merienda clínica", 20940, "Salud y bienestar", "Tarjeta de débito"),
+            m("d4-p6", "Rappi", 15800, "Hogar y familia", "Tarjeta de débito"),
+            m("d4-p7", "Mariana", 400, "Hogar y familia", "Efectivo")
+          ],
+          terceros: [
+            m("d4-t1", "Préstamo empleada para vuelto", 1000, "Entrada", "Efectivo", 0, 0, "externo", "Empleada"),
+            m("d4-t2", "Devolución préstamo empleada", -1000, "Salida", "Efectivo", 0, 0, "externo", "Empleada")
+          ]
+        },
+        {
+          id: "2026-12-05", fecha: "5 de diciembre", dia: "Sábado", status: "cerrado",
+          saldoInicial: 4342703, efectivoCierre: 409000, bancoCierre: 1257213,
+          boldPendienteBruto: 503000, boldPctDesc: 14.78, ajuste: 50000,
+          notas: "+50.000 por explicar.",
+          ingresos: [
+            m("d5-i1", "Transferencias recibidas en cuenta", 2333600, "Transferencia", "Transferencia"),
+            m("d5-i2", "Efectivo recibido por ventas", 590000, "Ventas mostrador", "Efectivo")
+          ],
+          compras: [
+            m("d5-c1", "Carnecol (Abelardo)", 200700, "Carnes / BBQ", "Transferencia"),
+            m("d5-c2", "Carnecol", 36527, "Carnes / BBQ", "Transferencia"),
+            m("d5-c3", "Rappi Makro", 96050, "Mercado", "Tarjeta de débito"),
+            m("d5-c4", "Rappi desechables", 61950, "Empaques", "Tarjeta de débito"),
+            m("d5-c5", "Levitica bebidas", 131741, "Bebidas", "Transferencia"),
+            m("d5-c6", "Hielo", 10000, "Insumos / Salsas", "Transferencia"),
+            m("d5-c7", "Panes Rappi", 43700, "Insumos / Salsas", "Transferencia"),
+            m("d5-c8", "Kikos Willy", 176299, "Carnes / BBQ", "Transferencia"),
+            m("d5-c9", "Litoral", 184000, "Insumos / Salsas", "Transferencia"),
+            m("d5-c10", "Carlos Cañate", 200000, "Carnes / BBQ", "Transferencia")
+          ],
+          nomina: [m("d5-n1", "Pago total empleados", 328000, "Nómina general / Equipo", "Mixto", 222000, 106000)],
+          otrosGastos: [
+            m("d5-o1", "Arriendo diciembre", 3916000, "Arriendo y administración", "Transferencia"),
+            m("d5-o2", "Gasolina", 50000, "Transporte, parqueo y logística", "Tarjeta de débito"),
+            m("d5-o3", "Domicilios (TRF)", 27000, "Transporte, parqueo y logística", "Transferencia"),
+            m("d5-o4", "Domicilios (EF)", 10000, "Transporte, parqueo y logística", "Efectivo"),
+            m("d5-o5", "Vuelto a cliente (TRF)", 4000, "Vueltos y devoluciones", "Transferencia"),
+            m("d5-o6", "Vueltos a clientes (EF)", 19000, "Vueltos y devoluciones", "Efectivo")
+          ],
+          personales: [
+            m("d5-p1", "Tienda", 22500, "Hogar y familia", "Tarjeta de débito"),
+            m("d5-p2", "Carnes Santacruz", 32640, "Hogar y familia", "Tarjeta de débito"),
+            m("d5-p3", "Luisa empleada", 100000, "Hogar y familia", "Efectivo"),
+            m("d5-p4", "Parte pago suegro", 22500, "Hogar y familia", "Transferencia")
+          ],
+          terceros: [
+            m("d5-t1", "Préstamo Olga Palacio (arriendo)", 600000, "Entrada", "Transferencia", 0, 0, "sammy", "Olga Palacio"),
+            m("d5-t2", "Pago préstamo Olga Palacio", -600000, "Salida", "Mixto", -500000, -100000, "sammy", "Olga Palacio"),
+            m("d5-t3", "Préstamo Alfredo Palacio", 50000, "Entrada", "Transferencia", 0, 0, "sammy", "Alfredo Palacio"),
+            m("d5-t4", "Parte préstamo Alfredo en Sammy's", -27500, "Salida", "Transferencia", 0, 0, "sammy", "Alfredo Palacio"),
+            m("d5-t5", "Préstamo Marta", 11000, "Entrada", "Efectivo", 0, 0, "externo", "Marta"),
+            m("d5-t6", "Devolución préstamo Marta", -11000, "Salida", "Transferencia", 0, 0, "externo", "Marta")
+          ]
+        },
+        {
+          id: "2026-12-06", fecha: "6 de diciembre", dia: "Domingo", status: "cerrado",
+          saldoInicial: 1666213, efectivoCierre: 100000, bancoCierre: 1265419,
+          boldPendienteBruto: 90000, boldPctDesc: 14.99, ajuste: 0,
+          notas: "Error 4 corregido: agregado domicilio faltante de $6.000.",
+          ingresos: [
+            m("d6-i1", "Transferencias recibidas en cuenta", 1685000, "Transferencia", "Transferencia"),
+            m("d6-i2", "Efectivo recibido por ventas", 316000, "Ventas mostrador", "Efectivo")
+          ],
+          compras: [
+            m("d6-c1", "Levitica bebidas", 78900, "Bebidas", "Transferencia"),
+            m("d6-c2", "Carnecol 1", 25617, "Carnes / BBQ", "Tarjeta de débito"),
+            m("d6-c3", "Fruvecol", 30503, "Mercado", "Tarjeta de débito"),
+            m("d6-c4", "Rappi Pricesmart", 165923, "Mercado", "Tarjeta de débito"),
+            m("d6-c5", "Ara", 99510, "Mercado", "Tarjeta de débito"),
+            m("d6-c6", "Carnecol", 296441, "Carnes / BBQ", "Transferencia"),
+            m("d6-c7", "Rappi panes", 25300, "Insumos / Salsas", "Transferencia"),
+            m("d6-c8", "Tienda lechugas", 3700, "Mercado", "Efectivo"),
+            m("d6-c9", "Panivoro", 496800, "Insumos / Salsas", "Transferencia")
+          ],
+          nomina: [m("d6-n1", "Pago total empleados", 807500, "Nómina general / Equipo", "Mixto", 625000, 182500)],
+          otrosGastos: [
+            m("d6-o1", "Dollar City (Alexandra)", 39000, "Mantenimiento y dotación", "Transferencia"),
+            m("d6-o2", "Domicilios", 42000, "Transporte, parqueo y logística", "Transferencia"),
+            m("d6-o3", "Domicilio faltante (corregido)", 6000, "Transporte, parqueo y logística", "Transferencia"),
+            m("d6-o4", "Vuelto a cliente", 31200, "Vueltos y devoluciones", "Transferencia")
+          ],
+          personales: [
+            m("d6-p1", "Carnecol 1", 25000, "Hogar y familia", "Tarjeta de débito"),
+            m("d6-p2", "Dulcerna", 38000, "Hogar y familia", "Tarjeta de débito"),
+            m("d6-p3", "Desayuno", 20000, "Retiros / ocio", "Transferencia"),
+            m("d6-p4", "Stefy", 18500, "Hogar y familia", "Transferencia"),
+            m("d6-p5", "Pizza", 51900, "Retiros / ocio", "Tarjeta de débito")
+          ],
+          terceros: [
+            m("d6-t1", "Préstamo Marta para tienda", 3700, "Entrada", "Efectivo", 0, 0, "externo", "Marta"),
+            m("d6-t2", "Pago préstamo Marta", -3700, "Salida", "Transferencia", 0, 0, "externo", "Marta")
+          ]
+        },
+        {
+          id: "2026-12-07", fecha: "7 de diciembre", dia: "Lunes", status: "cerrado",
+          saldoInicial: 1365419, efectivoCierre: 0, bancoCierre: 679727,
+          boldPendienteBruto: 0, boldPctDesc: 14.99, ajuste: 0,
+          notas: "Cierre de lunes festivo.",
+          ingresos: [m("d7-i1", "Bold recibido", 505155, "Bold liquidación", "Bold")],
+          compras: [
+            m("d7-c1", "Ara y Fruvecol (Abelardo)", 70000, "Mercado", "Transferencia"),
+            m("d7-c2", "Kikos Willy", 202342, "Carnes / BBQ", "Transferencia"),
+            m("d7-c3", "Litoral", 111680, "Insumos / Salsas", "Transferencia")
+          ],
+          nomina: [],
+          otrosGastos: [m("d7-o1", "Servicio de gas", 521728, "Servicios", "Tarjeta de débito")],
+          personales: [
+            m("d7-p1", "Vestido Mariana", 140000, "Hogar y familia", "Transferencia"),
+            m("d7-p2", "Almuerzos", 80000, "Hogar y familia", "Efectivo"),
+            m("d7-p3", "Cena", 20000, "Retiros / ocio", "Efectivo"),
+            m("d7-p4", "Cena", 20000, "Retiros / ocio", "Transferencia"),
+            m("d7-p5", "Snacks clínica", 16300, "Salud y bienestar", "Tarjeta de débito"),
+            m("d7-p6", "Indrive", 8800, "Transporte personal", "Transferencia")
+          ],
+          terceros: []
+        },
+        {
+          id: "2026-12-08", fecha: "8 de diciembre", dia: "Martes", status: "cerrado",
+          saldoInicial: 679727, efectivoCierre: 310000, bancoCierre: 1325619,
+          boldPendienteBruto: 466590, boldPctDesc: 14.92, ajuste: -12498,
+          notas: "Diferencia en el saldo por identificar. Préstamo Silvana cerrado el 9 dic.",
+          ingresos: [
+            m("d8-i1", "Transferencias recibidas en cuenta", 2027640, "Transferencia", "Transferencia"),
+            m("d8-i2", "Efectivo recibido por ventas", 755000, "Ventas mostrador", "Efectivo")
+          ],
+          compras: [
+            m("d8-c1", "Ara", 40250, "Mercado", "Tarjeta de débito"),
+            m("d8-c2", "Olímpica", 21500, "Mercado", "Tarjeta de débito"),
+            m("d8-c3", "Surti express", 53849, "Insumos / Salsas", "Transferencia"),
+            m("d8-c4", "Hielo", 10000, "Insumos / Salsas", "Efectivo")
+          ],
+          nomina: [m("d8-n1", "Pago total empleados", 370500, "Nómina general / Equipo", "Efectivo")],
+          otrosGastos: [
+            m("d8-o1", "Carbón", 35000, "Insumos / Salsas", "Transferencia"),
+            m("d8-o2", "Focos Sammy's", 24000, "Mantenimiento y dotación", "Transferencia"),
+            m("d8-o3", "Equipo de marketing", 400000, "Marketing y redes", "Transferencia"),
+            m("d8-o4", "Gasolina", 50000, "Transporte, parqueo y logística", "Transferencia"),
+            m("d8-o5", "Domicilio pan", 5000, "Transporte, parqueo y logística", "Efectivo"),
+            m("d8-o6", "Domicilios (TRF)", 32700, "Transporte, parqueo y logística", "Transferencia"),
+            m("d8-o7", "Domicilios (EF)", 12000, "Transporte, parqueo y logística", "Efectivo"),
+            m("d8-o8", "Vueltos a clientes", 35000, "Vueltos y devoluciones", "Efectivo")
+          ],
+          personales: [
+            m("d8-p1", "Ara", 28947, "Hogar y familia", "Tarjeta de débito"),
+            m("d8-p2", "Olímpica", 24852, "Hogar y familia", "Tarjeta de débito"),
+            m("d8-p3", "Tienda", 11500, "Hogar y familia", "Transferencia"),
+            m("d8-p4", "Rappi mercado", 57652, "Hogar y familia", "Tarjeta de débito"),
+            m("d8-p5", "Rappi almuerzo", 42400, "Hogar y familia", "Tarjeta de débito"),
+            m("d8-p6", "Rappi niños", 14100, "Hogar y familia", "Tarjeta de débito"),
+            m("d8-p7", "Examen Samuel", 25000, "Salud y bienestar", "Transferencia"),
+            m("d8-p8", "Indrive suegra", 20000, "Transporte personal", "Transferencia")
+          ],
+          terceros: [
+            m("d8-t1", "Préstamo Silvana cuñada", -500000, "Salida", "Transferencia", 0, 0, "sammy", "Silvana"),
+            m("d8-t2", "Alexandra para vueltos", 10000, "Entrada", "Efectivo", 0, 0, "externo", "Alexandra"),
+            m("d8-t3", "Pago a Alexandra", -10000, "Salida", "Efectivo", 0, 0, "externo", "Alexandra")
+          ]
+        },
+        {
+          id: "2026-12-09", fecha: "9 de diciembre", dia: "Miércoles", status: "cerrado",
+          saldoInicial: 1635619, efectivoCierre: 90000, bancoCierre: 1624872,
+          boldPendienteBruto: 0, boldPctDesc: 14.92, ajuste: 1,
+          notas: "",
+          ingresos: [
+            m("d9-i1", "Transferencias recibidas en cuenta", 755600, "Transferencia", "Transferencia"),
+            m("d9-i2", "Efectivo recibido por ventas", 50000, "Ventas mostrador", "Efectivo"),
+            m("d9-i3", "Bold recibido", 396972, "Bold liquidación", "Bold")
+          ],
+          compras: [
+            m("d9-c1", "Carnecol", 124600, "Carnes / BBQ", "Efectivo"),
+            m("d9-c2", "Olímpica", 29175, "Mercado", "Tarjeta de débito"),
+            m("d9-c3", "Ara y fruver (Stefani)", 100000, "Mercado", "Transferencia"),
+            m("d9-c4", "Dispropan", 72000, "Insumos / Salsas", "Transferencia"),
+            m("d9-c5", "Levitica bebidas", 110200, "Bebidas", "Transferencia")
+          ],
+          nomina: [m("d9-n1", "Pago total empleados", 240000, "Nómina general / Equipo", "Mixto", 50000, 190000)],
+          otrosGastos: [
+            m("d9-o1", "Carbón", 70000, "Insumos / Salsas", "Efectivo"),
+            m("d9-o2", "Propina", 5400, "Servicios", "Efectivo"),
+            m("d9-o3", "Rappi tapabocas", 15500, "Mantenimiento y dotación", "Tarjeta de débito"),
+            m("d9-o4", "Vuelto a cliente", 15000, "Vueltos y devoluciones", "Transferencia")
+          ],
+          personales: [
+            m("d9-p1", "Tienda", 20700, "Hogar y familia", "Transferencia"),
+            m("d9-p2", "Stefy", 30000, "Hogar y familia", "Transferencia"),
+            m("d9-p3", "Luisa empleada", 175000, "Hogar y familia", "Transferencia"),
+            m("d9-p4", "Batería carro", 20000, "Transporte personal", "Transferencia"),
+            m("d9-p5", "Bono médico Samuel", 47400, "Salud y bienestar", "Tarjeta de débito"),
+            m("d9-p6", "Stefy uñas", 75000, "Retiros / ocio", "Transferencia"),
+            m("d9-p7", "Cafetería colegio niños", 97500, "Hogar y familia", "Transferencia"),
+            m("d9-p8", "Carnecol almuerzo", 20000, "Hogar y familia", "Efectivo"),
+            m("d9-p9", "Ara mercado", 355845, "Hogar y familia", "Tarjeta de débito")
+          ],
+          terceros: [m("d9-t1", "Cobro préstamo cuñada (cerrado)", 500000, "Entrada", "Transferencia", 0, 0, "sammy", "Silvana")]
+        },
+        {
+          id: "2026-12-10", fecha: "10 de diciembre", dia: "Jueves", status: "cerrado",
+          saldoInicial: 1714872, efectivoCierre: 260000, bancoCierre: 1377944,
+          boldPendienteBruto: 218900, boldPctDesc: 14.94, ajuste: -10000,
+          notas: "Por revisar dónde están los 10k.",
+          ingresos: [
+            m("d10-i1", "Transferencias recibidas en cuenta", 823400, "Transferencia", "Transferencia"),
+            m("d10-i2", "Efectivo recibido por ventas", 422000, "Ventas mostrador", "Efectivo"),
+            m("d10-i3", "Devolución 4x1000", 71455, "Otro ingreso", "Transferencia")
+          ],
+          compras: [
+            m("d10-c1", "Carnecol", 82653, "Carnes / BBQ", "Tarjeta de débito"),
+            m("d10-c2", "Kikos Willy", 87175, "Carnes / BBQ", "Transferencia"),
+            m("d10-c3", "Ara (Stefy)", 55000, "Mercado", "Transferencia"),
+            m("d10-c4", "Queso suiza", 112000, "Insumos / Salsas", "Transferencia"),
+            m("d10-c5", "Rappi mazorcas", 18774, "Mercado", "Tarjeta de débito")
+          ],
+          nomina: [m("d10-n1", "Pago total empleados", 235000, "Nómina general / Equipo", "Mixto", 175000, 60000)],
+          otrosGastos: [
+            m("d10-o1", "Facebook ads", 275763, "Marketing y redes", "Transferencia"),
+            m("d10-o2", "Sistema POS", 213980, "Software, POS y comisiones", "Tarjeta de débito"),
+            m("d10-o3", "Gasolina", 50000, "Transporte, parqueo y logística", "Transferencia"),
+            m("d10-o4", "Cuota manejo tarjeta", 15900, "Software, POS y comisiones", "Transferencia"),
+            m("d10-o5", "Domicilio pan", 5000, "Transporte, parqueo y logística", "Transferencia"),
+            m("d10-o6", "Rappi Pro", 24490, "Software, POS y comisiones", "Tarjeta de débito"),
+            m("d10-o7", "Vuelto cliente (TRF)", 4000, "Vueltos y devoluciones", "Transferencia"),
+            m("d10-o8", "Vueltos clientes (EF)", 47000, "Vueltos y devoluciones", "Efectivo")
+          ],
+          personales: [
+            m("d10-p1", "Stefy", 20000, "Hogar y familia", "Efectivo"),
+            m("d10-p2", "Cita médica Mariana", 50000, "Salud y bienestar", "Transferencia"),
+            m("d10-p3", "Carnecol almuerzo", 18850, "Hogar y familia", "Tarjeta de débito"),
+            m("d10-p4", "Cena Rappi", 17000, "Retiros / ocio", "Tarjeta de débito"),
+            m("d10-p5", "Rappi", 21200, "Hogar y familia", "Tarjeta de débito"),
+            m("d10-p6", "Stefy", 30000, "Hogar y familia", "Transferencia")
+          ],
+          terceros: []
+        },
+        {
+          id: "2026-12-11", fecha: "11 de diciembre", dia: "Viernes", status: "cerrado",
+          saldoInicial: 1637944, efectivoCierre: 379800, bancoCierre: 2204623,
+          boldPendienteBruto: 0, boldPctDesc: 14.94, ajuste: 20310,
+          notas: "+20k en efectivo por revisar.",
+          ingresos: [
+            m("d11-i1", "Transferencias recibidas en cuenta", 1557000, "Transferencia", "Transferencia"),
+            m("d11-i2", "Efectivo recibido por ventas", 494000, "Ventas mostrador", "Efectivo"),
+            m("d11-i3", "Bold recibido", 186205, "Bold liquidación", "Bold")
+          ],
+          compras: [
+            m("d11-c1", "Éxito", 517860, "Mercado", "Tarjeta de débito"),
+            m("d11-c2", "Rappi Pricesmart mazorcas", 70440, "Mercado", "Tarjeta de débito"),
+            m("d11-c3", "Levitica bebidas", 167300, "Bebidas", "Transferencia"),
+            m("d11-c4", "Ara", 80000, "Mercado", "Transferencia"),
+            m("d11-c5", "Rappi Éxito salsa BBQ", 45073, "Insumos / Salsas", "Tarjeta de débito"),
+            m("d11-c6", "Surti express", 83600, "Insumos / Salsas", "Transferencia"),
+            m("d11-c7", "Ara", 20200, "Mercado", "Efectivo"),
+            m("d11-c8", "Hielo", 10000, "Insumos / Salsas", "Transferencia")
+          ],
+          nomina: [m("d11-n1", "Pago total empleados", 300000, "Nómina general / Equipo", "Efectivo")],
+          otrosGastos: [
+            m("d11-o1", "Bolsas NN", 10000, "Empaques", "Transferencia"),
+            m("d11-o2", "Carbón", 70000, "Insumos / Salsas", "Transferencia"),
+            m("d11-o3", "Domicilio pan", 5000, "Transporte, parqueo y logística", "Transferencia"),
+            m("d11-o4", "Gasolina", 50000, "Transporte, parqueo y logística", "Transferencia"),
+            m("d11-o5", "4x1000", 27, "Trámites, legal y contabilidad", "Transferencia"),
+            m("d11-o6", "Domi", 6000, "Transporte, parqueo y logística", "Transferencia"),
+            m("d11-o7", "Vuelto cliente (TRF)", 26000, "Vueltos y devoluciones", "Transferencia"),
+            m("d11-o8", "Vuelto cliente (EF)", 14000, "Vueltos y devoluciones", "Efectivo")
+          ],
+          personales: [
+            m("d11-p1", "Stefy", 60000, "Hogar y familia", "Efectivo"),
+            m("d11-p2", "Éxito almuerzo", 17034, "Hogar y familia", "Tarjeta de débito"),
+            m("d11-p3", "Remedio Mariana", 33500, "Salud y bienestar", "Tarjeta de débito")
+          ],
+          terceros: [m("d11-t1", "Local vecino servicio compartido", 275000, "Entrada", "Transferencia", 0, 0, "externo", "Local vecino")]
+        },
+        {
+          id: "2026-12-12", fecha: "12 de diciembre", dia: "Sábado", status: "cerrado",
+          saldoInicial: 2584423, efectivoCierre: 321200, bancoCierre: 2010890,
+          boldPendienteBruto: 558100, boldPctDesc: 14.98, ajuste: -8511,
+          notas: "Pendiente: salidas escritas superan líneas en $225.560.",
+          ingresos: [
+            m("d12-i1", "Transferencias recibidas en cuenta", 2124100, "Transferencia", "Transferencia"),
+            m("d12-i2", "Efectivo recibido por ventas", 664000, "Ventas mostrador", "Efectivo")
+          ],
+          compras: [
+            m("d12-c1", "Éxito", 493535, "Mercado", "Tarjeta de débito"),
+            m("d12-c2", "Carnecol", 219317, "Carnes / BBQ", "Efectivo"),
+            m("d12-c3", "Carnecol", 117931, "Carnes / BBQ", "Transferencia"),
+            m("d12-c4", "Levitica bebidas", 105040, "Bebidas", "Transferencia"),
+            m("d12-c5", "Surti express", 163300, "Insumos / Salsas", "Transferencia"),
+            m("d12-c6", "Hielo", 10000, "Insumos / Salsas", "Transferencia"),
+            m("d12-c7", "Ara (Stefy)", 35000, "Mercado", "Transferencia"),
+            m("d12-c8", "Kikos Willy", 82486, "Carnes / BBQ", "Transferencia")
+          ],
+          nomina: [m("d12-n1", "Pago total empleados", 300000, "Nómina general / Equipo", "Efectivo")],
+          otrosGastos: [
+            m("d12-o1", "Rappi comisión", 2632, "Software, POS y comisiones", "Tarjeta de débito"),
+            m("d12-o2", "Servicio de luz", 723000, "Servicios", "Tarjeta de débito"),
+            m("d12-o3", "Countryplast", 72000, "Empaques", "Transferencia"),
+            m("d12-o4", "Domicilio pan", 5000, "Transporte, parqueo y logística", "Transferencia"),
+            m("d12-o5", "Papel higiénico", 6800, "Mantenimiento y dotación", "Efectivo"),
+            m("d12-o6", "Tienda almuerzo", 9900, "Servicios", "Transferencia"),
+            m("d12-o7", "4x1000", 9492, "Trámites, legal y contabilidad", "Transferencia"),
+            m("d12-o8", "Domicilios (TRF)", 26780, "Transporte, parqueo y logística", "Transferencia"),
+            m("d12-o9", "Domicilios (EF)", 6000, "Transporte, parqueo y logística", "Efectivo"),
+            m("d12-o10", "Vuelto cliente (TRF)", 24000, "Vueltos y devoluciones", "Transferencia"),
+            m("d12-o11", "Vueltos clientes (EF)", 42000, "Vueltos y devoluciones", "Efectivo")
+          ],
+          personales: [
+            m("d12-p1", "Stefy", 38000, "Hogar y familia", "Transferencia"),
+            m("d12-p2", "Carnecol", 30483, "Hogar y familia", "Efectivo"),
+            m("d12-p3", "Luisa empleada", 100000, "Hogar y familia", "Efectivo"),
+            m("d12-p4", "Recibo del gas", 183866, "Hogar y familia", "Tarjeta de débito"),
+            m("d12-p5", "Stefy", 25000, "Hogar y familia", "Transferencia"),
+            m("d12-p6", "Gasolina", 30000, "Transporte personal", "Transferencia")
+          ],
+          terceros: [
+            m("d12-t1", "Hermano para gas casa", 55200, "Entrada", "Transferencia", 0, 0, "externo", "Hermano"),
+            m("d12-t2", "Marta para vueltos", 5000, "Entrada", "Efectivo", 0, 0, "externo", "Marta"),
+            m("d12-t3", "Pago a Marta", -5000, "Salida", "Efectivo", 0, 0, "externo", "Marta")
+          ]
+        },
+        {
+          id: "2026-12-13", fecha: "13 de diciembre", dia: "Domingo", status: "cerrado",
+          saldoInicial: 2332090, efectivoCierre: 182000, bancoCierre: 3142867,
+          boldPendienteBruto: 293300, boldPctDesc: 14.87, ajuste: 5000,
+          notas: "Error 2 corregido: devolución de $286.000 resta ventas (no infla otros gastos). Préstamo Silvio $200.000.",
+          ingresos: [
+            m("d13-i1", "Transferencias recibidas en cuenta", 2449700, "Transferencia", "Transferencia"),
+            m("d13-i2", "Efectivo recibido por ventas", 981000, "Ventas mostrador", "Efectivo"),
+            m("d13-i3", "Devolución a cliente (resta ventas)", -286000, "Devolución venta", "Transferencia")
+          ],
+          compras: [
+            m("d13-c1", "Olímpica", 115620, "Mercado", "Tarjeta de débito"),
+            m("d13-c2", "Olímpica", 6948, "Mercado", "Transferencia"),
+            m("d13-c3", "Rappi Makro", 59350, "Mercado", "Tarjeta de débito"),
+            m("d13-c4", "Carnecol", 71777, "Carnes / BBQ", "Transferencia"),
+            m("d13-c5", "Carlos Cañate", 200000, "Carnes / BBQ", "Transferencia")
+          ],
+          nomina: [m("d13-n1", "Pago total empleados", 850100, "Nómina general / Equipo", "Efectivo")],
+          otrosGastos: [
+            m("d13-o1", "Almuerzo", 40000, "Servicios", "Transferencia"),
+            m("d13-o2", "Rappi desechables", 32550, "Empaques", "Tarjeta de débito"),
+            m("d13-o3", "4x1000", 5439, "Trámites, legal y contabilidad", "Transferencia"),
+            m("d13-o4", "Helados Rappi", 20350, "Insumos / Salsas", "Tarjeta de débito"),
+            m("d13-o5", "Domicilios (TRF)", 12000, "Transporte, parqueo y logística", "Transferencia"),
+            m("d13-o6", "Domicilios (EF)", 5000, "Transporte, parqueo y logística", "Efectivo"),
+            m("d13-o7", "Vueltos clientes (TRF)", 82200, "Vueltos y devoluciones", "Transferencia"),
+            m("d13-o8", "Vueltos clientes (EF)", 15200, "Vueltos y devoluciones", "Efectivo")
+          ],
+          personales: [
+            m("d13-p1", "Área 45", 100000, "Retiros / ocio", "Transferencia"),
+            m("d13-p2", "Rappi", 21000, "Hogar y familia", "Tarjeta de débito"),
+            m("d13-p3", "Indrive", 25000, "Transporte personal", "Transferencia"),
+            m("d13-p4", "Desayuno", 39900, "Retiros / ocio", "Efectivo"),
+            m("d13-p5", "Snack", 15000, "Retiros / ocio", "Efectivo"),
+            m("d13-p6", "Punto múltiple", 287000, "Retiros / ocio", "Transferencia")
+          ],
+          terceros: [
+            m("d13-t1", "Préstamo a Silvio (por cobrar)", -200000, "Salida", "Efectivo", 0, 0, "sammy", "Silvio"),
+            m("d13-t2", "Alexandra para vuelto", 10000, "Entrada", "Efectivo", 0, 0, "externo", "Alexandra"),
+            m("d13-t3", "Pago a Alexandra", -10000, "Salida", "Efectivo", 0, 0, "externo", "Alexandra"),
+            m("d13-t4", "Suegro para Punto múltiple", 57000, "Entrada", "Transferencia", 0, 0, "externo", "Suegro")
+          ]
+        },
+        {
+          id: "2026-12-14", fecha: "14 de diciembre", dia: "Lunes", status: "cerrado",
+          saldoInicial: 3324867, efectivoCierre: 107000, bancoCierre: 2495120,
+          boldPendienteBruto: 0, boldPctDesc: 14.99, ajuste: -693,
+          notas: "Cierre de lunes.",
+          ingresos: [m("d14-i1", "Bold recibido", 724177, "Bold liquidación", "Bold")],
+          compras: [
+            m("d14-c1", "Surti express", 157699, "Insumos / Salsas", "Transferencia"),
+            m("d14-c2", "Kikos Willy", 206189, "Carnes / BBQ", "Transferencia"),
+            m("d14-c3", "Súper pollos", 129500, "Carnes / BBQ", "Transferencia")
+          ],
+          nomina: [],
+          otrosGastos: [
+            m("d14-o1", "Servicio de agua", 745305, "Servicios", "Tarjeta de débito"),
+            m("d14-o2", "4x1000", 6369, "Trámites, legal y contabilidad", "Transferencia")
+          ],
+          personales: [
+            m("d14-p1", "Rappi", 15950, "Hogar y familia", "Tarjeta de débito"),
+            m("d14-p2", "Mariana", 3300, "Hogar y familia", "Efectivo"),
+            m("d14-p3", "Niños", 26000, "Hogar y familia", "Efectivo"),
+            m("d14-p4", "Almuerzo Rappi", 29700, "Hogar y familia", "Tarjeta de débito"),
+            m("d14-p5", "Helados", 34000, "Retiros / ocio", "Efectivo"),
+            m("d14-p6", "Stefany", 10000, "Hogar y familia", "Efectivo"),
+            m("d14-p7", "Motilada", 50000, "Retiros / ocio", "Transferencia"),
+            m("d14-p8", "Domicilio", 18500, "Transporte personal", "Transferencia"),
+            m("d14-p9", "Luisa empleada", 175000, "Hogar y familia", "Transferencia"),
+            m("d14-p10", "Cena", 65500, "Retiros / ocio", "Transferencia")
+          ],
+          terceros: [m("d14-t1", "Local vecino para recibo agua", 226781, "Entrada", "Transferencia", 0, 0, "externo", "Local vecino")]
+        },
+        {
+          id: "2026-12-15", fecha: "15 de diciembre", dia: "Martes", status: "cerrado",
+          saldoInicial: 2602120, efectivoCierre: 469900, bancoCierre: 2045775,
+          boldPendienteBruto: 0, boldPctDesc: 14.99, ajuste: 4900,
+          notas: "Error 5 corregido: domicilios TRF $45.000. Pendiente: otros gastos escrito +$7.000.",
+          ingresos: [
+            m("d15-i1", "Transferencias recibidas en cuenta", 1702300, "Transferencia", "Transferencia"),
+            m("d15-i2", "Efectivo recibido por ventas", 723000, "Ventas mostrador", "Efectivo")
+          ],
+          compras: [
+            m("d15-c1", "Éxito", 555893, "Mercado", "Tarjeta de débito"),
+            m("d15-c2", "Carnecol", 154329, "Carnes / BBQ", "Tarjeta de débito"),
+            m("d15-c3", "Levitica bebidas", 102937, "Bebidas", "Transferencia"),
+            m("d15-c4", "Panivoro", 196000, "Insumos / Salsas", "Transferencia"),
+            m("d15-c5", "Ara 1 (Stefany)", 45100, "Mercado", "Transferencia"),
+            m("d15-c6", "Litoral", 222300, "Insumos / Salsas", "Transferencia")
+          ],
+          nomina: [m("d15-n1", "Pago total empleados", 230000, "Nómina general / Equipo", "Efectivo")],
+          otrosGastos: [
+            m("d15-o1", "Carbón", 70000, "Insumos / Salsas", "Efectivo"),
+            m("d15-o2", "Olímpica", 40252, "Mercado", "Tarjeta de débito"),
+            m("d15-o3", "Gasolina", 50000, "Transporte, parqueo y logística", "Transferencia"),
+            m("d15-o4", "4x1000", 9496, "Trámites, legal y contabilidad", "Transferencia"),
+            m("d15-o5", "Domicilios (TRF, corregido)", 45000, "Transporte, parqueo y logística", "Transferencia"),
+            m("d15-o6", "Domicilios (EF)", 21000, "Transporte, parqueo y logística", "Efectivo"),
+            m("d15-o7", "Vueltos clientes (TRF)", 75200, "Vueltos y devoluciones", "Transferencia"),
+            m("d15-o8", "Vueltos clientes (EF)", 11000, "Vueltos y devoluciones", "Efectivo")
+          ],
+          personales: [
+            m("d15-p1", "Rappi aseo", 40000, "Hogar y familia", "Tarjeta de débito"),
+            m("d15-p2", "Desayuno", 33000, "Retiros / ocio", "Efectivo"),
+            m("d15-p3", "Ara 1 (Stefany)", 18900, "Hogar y familia", "Transferencia"),
+            m("d15-p4", "Rappi almuerzo", 48900, "Hogar y familia", "Tarjeta de débito"),
+            m("d15-p5", "Pago recibo luz casa", 540340, "Hogar y familia", "Transferencia")
+          ],
+          terceros: [
+            m("d15-t1", "Hermano Anwar para luz casa", 232000, "Entrada", "Transferencia", 0, 0, "externo", "Anwar"),
+            m("d15-t2", "Aplicado a pago recibo luz", -232000, "Salida", "Transferencia", 0, 0, "externo", "Anwar")
+          ]
+        },
+        {
+          id: "2026-12-16", fecha: "16 de diciembre", dia: "Miércoles", status: "cerrado",
+          saldoInicial: 2515675, efectivoCierre: 223900, bancoCierre: 1837725,
+          boldPendienteBruto: 579200, boldPctDesc: 20.72, ajuste: 0,
+          notas: "",
+          ingresos: [
+            m("d16-i1", "Transferencias recibidas en cuenta", 1117700, "Transferencia", "Transferencia"),
+            m("d16-i2", "Efectivo recibido por ventas", 492100, "Ventas mostrador", "Efectivo")
+          ],
+          compras: [
+            m("d16-c1", "Calypso", 563248, "Carnes / BBQ", "Mixto", 400000, 163248),
+            m("d16-c2", "Queso suiza", 56000, "Insumos / Salsas", "Transferencia"),
+            m("d16-c3", "Rappi Pricesmart", 172225, "Mercado", "Tarjeta de débito"),
+            m("d16-c4", "Carnecol", 74014, "Carnes / BBQ", "Transferencia"),
+            m("d16-c5", "Ara (Stefy)", 102000, "Mercado", "Transferencia"),
+            m("d16-c6", "Frua", 119300, "Insumos / Salsas", "Transferencia"),
+            m("d16-c7", "Tienda", 7500, "Mercado", "Transferencia")
+          ],
+          nomina: [m("d16-n1", "Pago total empleados", 270000, "Nómina general / Equipo", "Efectivo")],
+          otrosGastos: [
+            m("d16-o1", "Carbón", 35000, "Insumos / Salsas", "Efectivo"),
+            m("d16-o2", "Todo plástico", 82000, "Empaques", "Transferencia"),
+            m("d16-o3", "Facebook ads", 134563, "Marketing y redes", "Transferencia"),
+            m("d16-o4", "Domi Rappi Pricesmart", 21520, "Transporte, parqueo y logística", "Tarjeta de débito"),
+            m("d16-o5", "Movistar", 156421, "Servicios", "Tarjeta de débito"),
+            m("d16-o6", "Tienda", 16200, "Servicios", "Transferencia"),
+            m("d16-o7", "4x1000", 5361, "Trámites, legal y contabilidad", "Transferencia"),
+            m("d16-o8", "Domicilio pan (EF)", 5000, "Transporte, parqueo y logística", "Efectivo"),
+            m("d16-o9", "Domicilio pan (TRF)", 5000, "Transporte, parqueo y logística", "Transferencia"),
+            m("d16-o10", "Vuelto a cliente", 8100, "Vueltos y devoluciones", "Efectivo")
+          ],
+          personales: [
+            m("d16-p1", "Calypso", 27000, "Hogar y familia", "Tarjeta de débito"),
+            m("d16-p2", "Stefy", 20000, "Hogar y familia", "Efectivo"),
+            m("d16-p3", "Rappi", 15650, "Hogar y familia", "Tarjeta de débito"),
+            m("d16-p4", "Rappi", 17750, "Hogar y familia", "Tarjeta de débito")
+          ],
+          terceros: [
+            m("d16-t1", "Suegra envía", 20000, "Entrada", "Transferencia", 0, 0, "externo", "Suegra"),
+            m("d16-t2", "Devolución a suegra", -20000, "Salida", "Transferencia", 0, 0, "externo", "Suegra"),
+            m("d16-t3", "Anticipo técnico PC", -150000, "Salida", "Transferencia", 0, 0, "sammy", "Técnico PC")
+          ]
+        },
+        {
+          id: "2026-12-17", fecha: "17 de diciembre", dia: "Jueves", status: "cerrado",
+          saldoInicial: 2061625, efectivoCierre: 220000, bancoCierre: 1869559,
+          boldPendienteBruto: 270000, boldPctDesc: 14.79, ajuste: -3900,
+          notas: "",
+          ingresos: [
+            m("d17-i1", "Transferencias recibidas en cuenta", 1348100, "Transferencia", "Transferencia"),
+            m("d17-i2", "Efectivo recibido por ventas", 200000, "Ventas mostrador", "Efectivo"),
+            m("d17-i3", "Bold recibido", 459217, "Bold liquidación", "Bold")
+          ],
+          compras: [
+            m("d17-c1", "Ara 1 (Isabela)", 125140, "Mercado", "Transferencia"),
+            m("d17-c2", "Levitica bebidas", 209200, "Bebidas", "Transferencia"),
+            m("d17-c3", "Countryplast (desechables)", 56000, "Empaques", "Transferencia"),
+            m("d17-c4", "Carnecol", 71113, "Carnes / BBQ", "Transferencia"),
+            m("d17-c5", "Rappi desechables", 58700, "Empaques", "Tarjeta de débito"),
+            m("d17-c6", "Hielo", 20000, "Insumos / Salsas", "Transferencia"),
+            m("d17-c7", "Litoral", 54700, "Insumos / Salsas", "Transferencia"),
+            m("d17-c8", "Surti express", 236949, "Insumos / Salsas", "Transferencia"),
+            m("d17-c9", "Rappi", 13900, "Insumos / Salsas", "Tarjeta de débito"),
+            m("d17-c10", "Nequi", 29000, "Insumos / Salsas", "Transferencia")
+          ],
+          nomina: [m("d17-n1", "Pago total empleados", 280000, "Nómina general / Equipo", "Mixto", 50000, 230000)],
+          otrosGastos: [
+            m("d17-o1", "Gasolina", 50000, "Transporte, parqueo y logística", "Efectivo"),
+            m("d17-o2", "4x1000", 7073, "Trámites, legal y contabilidad", "Transferencia"),
+            m("d17-o3", "Domicilio pan", 5000, "Transporte, parqueo y logística", "Transferencia"),
+            m("d17-o4", "Domicilios", 17000, "Transporte, parqueo y logística", "Transferencia"),
+            m("d17-o5", "Vuelto a cliente", 45000, "Vueltos y devoluciones", "Transferencia")
+          ],
+          personales: [
+            m("d17-p1", "Stefy", 100000, "Hogar y familia", "Efectivo"),
+            m("d17-p2", "Rappi", 47350, "Hogar y familia", "Tarjeta de débito"),
+            m("d17-p3", "Prepagada niños", 401100, "Salud y bienestar", "Tarjeta de débito"),
+            m("d17-p4", "Ara 1 (Isabela)", 79860, "Hogar y familia", "Transferencia"),
+            m("d17-p5", "Samuel", 15000, "Hogar y familia", "Transferencia"),
+            m("d17-p6", "Rappi", 38150, "Hogar y familia", "Tarjeta de débito"),
+            m("d17-p7", "Rappi", 15250, "Hogar y familia", "Tarjeta de débito")
+          ],
+          terceros: []
+        },
+        {
+          id: "2026-12-18", fecha: "18 de diciembre", dia: "Viernes", status: "cerrado",
+          saldoInicial: 2089559, efectivoCierre: 52100, bancoCierre: 877417,
+          boldPendienteBruto: 0, boldPctDesc: 14.79, ajuste: 900,
+          notas: "Error 6 corregido: transferencias $1.047.600 según líneas (confirmar con extracto).",
+          ingresos: [
+            m("d18-i1", "Transferencias recibidas (líneas, por confirmar)", 1047600, "Transferencia", "Transferencia"),
+            m("d18-i2", "Efectivo recibido por ventas", 40000, "Ventas mostrador", "Efectivo"),
+            m("d18-i3", "Bold recibido", 230070, "Bold liquidación", "Bold")
+          ],
+          compras: [
+            m("d18-c1", "Calypso", 571429, "Carnes / BBQ", "Tarjeta de débito"),
+            m("d18-c2", "D1", 109240, "Mercado", "Tarjeta de débito"),
+            m("d18-c3", "Carnecol", 174298, "Carnes / BBQ", "Tarjeta de débito"),
+            m("d18-c4", "Ara", 46700, "Mercado", "Efectivo"),
+            m("d18-c5", "Carnecol", 71000, "Carnes / BBQ", "Transferencia"),
+            m("d18-c6", "Pricesmart Rappi", 180910, "Mercado", "Tarjeta de débito"),
+            m("d18-c7", "Levitica bebidas", 75700, "Bebidas", "Transferencia")
+          ],
+          nomina: [m("d18-n1", "Pago total empleados", 240000, "Nómina general / Equipo", "Mixto", 50000, 190000)],
+          otrosGastos: [
+            m("d18-o1", "Wompi SAS", 46948, "Software, POS y comisiones", "Transferencia"),
+            m("d18-o2", "Carbón", 70000, "Insumos / Salsas", "Efectivo"),
+            m("d18-o3", "Domi Pricesmart Rappi", 23380, "Transporte, parqueo y logística", "Tarjeta de débito"),
+            m("d18-o4", "4x1000", 9839, "Trámites, legal y contabilidad", "Transferencia"),
+            m("d18-o5", "Domicilio pan", 5000, "Transporte, parqueo y logística", "Transferencia"),
+            m("d18-o6", "Domicilios", 41000, "Transporte, parqueo y logística", "Transferencia"),
+            m("d18-o7", "Vuelto a cliente", 5900, "Vueltos y devoluciones", "Efectivo")
+          ],
+          personales: [
+            m("d18-p1", "Rappi", 61370, "Hogar y familia", "Tarjeta de débito"),
+            m("d18-p2", "D1", 23200, "Hogar y familia", "Efectivo"),
+            m("d18-p3", "Desayuno", 25000, "Retiros / ocio", "Efectivo"),
+            m("d18-p4", "Rappi", 35700, "Hogar y familia", "Tarjeta de débito"),
+            m("d18-p5", "Nando Rojas", 52000, "Hogar y familia", "Transferencia"),
+            m("d18-p6", "Stefany trabajo", 613000, "Hogar y familia", "Transferencia"),
+            m("d18-p7", "Indrive", 14000, "Transporte personal", "Transferencia"),
+            m("d18-p8", "Domicilio", 20000, "Transporte personal", "Transferencia"),
+            m("d18-p9", "Sotillo", 175000, "Hogar y familia", "Transferencia")
+          ],
+          terceros: [
+            m("d18-t1", "Préstamo suegra", 200000, "Entrada", "Transferencia", 0, 0, "sammy", "Suegra"),
+            m("d18-t2", "Ingreso efectivo terceros", 2000, "Entrada", "Efectivo", 0, 0, "externo", "Tercero EF"),
+            m("d18-t3", "Alexandra para nómina EF", 10000, "Entrada", "Efectivo", 0, 0, "externo", "Alexandra")
+          ]
+        },
+        {
+          id: "2026-12-19", fecha: "19 de diciembre", dia: "Sábado", status: "cerrado",
+          saldoInicial: 929517, efectivoCierre: 0, bancoCierre: 1287683,
+          boldPendienteBruto: 0, boldPctDesc: 14.79, ajuste: -14870,
+          notas: "Ajuste efectivo por identificar -$15.000 + diferencia +$130.",
+          ingresos: [
+            m("d19-i1", "Transferencias recibidas en cuenta", 1751400, "Transferencia", "Transferencia"),
+            m("d19-i2", "Efectivo recibido por ventas", 218000, "Ventas mostrador", "Efectivo")
+          ],
+          compras: [
+            m("d19-c1", "Olímpica", 80513, "Mercado", "Tarjeta de débito"),
+            m("d19-c2", "Dispropan", 40400, "Insumos / Salsas", "Tarjeta de débito"),
+            m("d19-c3", "Rappi", 38950, "Mercado", "Tarjeta de débito"),
+            m("d19-c4", "Rappi", 20350, "Mercado", "Tarjeta de débito"),
+            m("d19-c5", "Litoral", 87000, "Insumos / Salsas", "Transferencia"),
+            m("d19-c6", "Kikos Willy", 106330, "Carnes / BBQ", "Transferencia"),
+            m("d19-c7", "Salsamentaria JJ", 70000, "Carnes / BBQ", "Transferencia"),
+            m("d19-c8", "Carlos Cañate", 145000, "Carnes / BBQ", "Transferencia")
+          ],
+          nomina: [m("d19-n1", "Pago total empleados", 250000, "Nómina general / Equipo", "Mixto", 200000, 50000)],
+          otrosGastos: [
+            m("d19-o1", "Menú", 40000, "Marketing y redes", "Tarjeta de débito"),
+            m("d19-o2", "Almuerzo Alexandra", 40000, "Servicios", "Transferencia"),
+            m("d19-o3", "Helados Rappi", 24350, "Insumos / Salsas", "Tarjeta de débito"),
+            m("d19-o4", "YouTube Premium", 30900, "Software, POS y comisiones", "Transferencia"),
+            m("d19-o5", "4x1000", 5741, "Trámites, legal y contabilidad", "Transferencia"),
+            m("d19-o6", "Domicilios", 11000, "Transporte, parqueo y logística", "Transferencia"),
+            m("d19-o7", "Vueltos clientes", 18000, "Vueltos y devoluciones", "Efectivo")
+          ],
+          personales: [
+            m("d19-p1", "Rappi cumple Stefy", 279730, "Retiros / ocio", "Tarjeta de débito"),
+            m("d19-p2", "Pago DJ", 100000, "Retiros / ocio", "Transferencia"),
+            m("d19-p3", "Tienda", 20000, "Hogar y familia", "Efectivo"),
+            m("d19-p4", "William", 2100, "Hogar y familia", "Efectivo"),
+            m("d19-p5", "Stefy estadio", 100000, "Retiros / ocio", "Transferencia"),
+            m("d19-p6", "Estadio", 15000, "Retiros / ocio", "Efectivo"),
+            m("d19-p7", "Bebidas", 24000, "Retiros / ocio", "Transferencia"),
+            m("d19-p8", "Indrive", 25000, "Transporte personal", "Transferencia")
+          ],
+          terceros: [m("d19-t1", "Pago préstamo Alexandra", -22000, "Salida", "Transferencia", 0, 0, "sammy", "Alexandra")]
+        },
+        {
+          id: "2026-12-20", fecha: "20 de diciembre", dia: "Domingo", status: "cerrado",
+          saldoInicial: 1287683, efectivoCierre: 0, bancoCierre: 2125068,
+          boldPendienteBruto: 331650, boldPctDesc: 15.01, ajuste: 0,
+          notas: "Error 7 corregido: abono Silvio ($59.900) fuera de caja del día; saldo activo $140.100.",
+          ingresos: [
+            m("d20-i1", "Transferencias recibidas en cuenta", 2079500, "Transferencia", "Transferencia"),
+            m("d20-i2", "Efectivo recibido por ventas", 678000, "Ventas mostrador", "Efectivo"),
+            m("d20-i3", "Abono interés ahorro", 2, "Otro ingreso", "Transferencia")
+          ],
+          compras: [
+            m("d20-c1", "Levitica bebidas", 78900, "Bebidas", "Transferencia"),
+            m("d20-c2", "Carnecol", 76664, "Carnes / BBQ", "Transferencia"),
+            m("d20-c3", "Ara y fruver (Alex)", 51905, "Mercado", "Transferencia"),
+            m("d20-c4", "Súper pollos", 75600, "Carnes / BBQ", "Transferencia"),
+            m("d20-c5", "Hielo", 10000, "Insumos / Salsas", "Transferencia"),
+            m("d20-c6", "Surti express", 127000, "Insumos / Salsas", "Transferencia")
+          ],
+          nomina: [m("d20-n1", "Pago total empleados", 840800, "Nómina general / Equipo", "Mixto", 614000, 226800)],
+          otrosGastos: [
+            m("d20-o1", "Almuerzo Alexandra", 40000, "Servicios", "Transferencia"),
+            m("d20-o2", "Tienda tenedores", 6000, "Mantenimiento y dotación", "Efectivo"),
+            m("d20-o3", "4x1000", 4948, "Trámites, legal y contabilidad", "Transferencia"),
+            m("d20-o4", "Domicilios", 27100, "Transporte, parqueo y logística", "Transferencia"),
+            m("d20-o5", "Vuelto cliente (TRF)", 6000, "Vueltos y devoluciones", "Transferencia"),
+            m("d20-o6", "Vueltos clientes (EF)", 58000, "Vueltos y devoluciones", "Efectivo")
+          ],
+          personales: [
+            m("d20-p1", "Rappi", 40000, "Hogar y familia", "Tarjeta de débito"),
+            m("d20-p2", "Rappi almuerzo", 41200, "Hogar y familia", "Tarjeta de débito"),
+            m("d20-p3", "Tienda desayuno", 18000, "Retiros / ocio", "Transferencia"),
+            m("d20-p4", "Luisa empleada", 100000, "Hogar y familia", "Transferencia"),
+            m("d20-p5", "Rappi", 25000, "Hogar y familia", "Tarjeta de débito"),
+            m("d20-p6", "Rappi", 27150, "Hogar y familia", "Tarjeta de débito"),
+            m("d20-p7", "Stefy", 20000, "Hogar y familia", "Transferencia"),
+            m("d20-p8", "Rappi cena", 45850, "Hogar y familia", "Tarjeta de débito")
+          ],
+          terceros: [m("d20-t1", "Pago préstamo suegra", -200000, "Salida", "Transferencia", 0, 0, "sammy", "Suegra")]
+        },
+        {
+          id: "2026-12-21", fecha: "21 de diciembre", dia: "Lunes", status: "cerrado",
+          saldoInicial: 2125068, efectivoCierre: 150000, bancoCierre: 1754661,
+          boldPendienteBruto: 0, boldPctDesc: 15.01, ajuste: -1,
+          notas: "Cierre de lunes. Préstamo Marta movido a Terceros.",
+          ingresos: [
+            m("d21-i1", "Bold recibido", 281854, "Bold liquidación", "Bold"),
+            m("d21-i2", "Abono interés", 3, "Otro ingreso", "Transferencia")
+          ],
+          compras: [],
+          nomina: [],
+          otrosGastos: [m("d21-o1", "4x1000", 4391, "Trámites, legal y contabilidad", "Transferencia")],
+          personales: [
+            m("d21-p1", "Tienda", 18500, "Hogar y familia", "Transferencia"),
+            m("d21-p2", "Desayuno centro", 18500, "Retiros / ocio", "Transferencia"),
+            m("d21-p3", "Navidad niños", 400000, "Hogar y familia", "Transferencia"),
+            m("d21-p4", "Parqueadero", 11000, "Transporte personal", "Transferencia"),
+            m("d21-p5", "Carnecol", 14872, "Hogar y familia", "Tarjeta de débito"),
+            m("d21-p6", "Cena", 10000, "Retiros / ocio", "Transferencia"),
+            m("d21-p7", "Salud tía Stefy", 45000, "Salud y bienestar", "Transferencia"),
+            m("d21-p8", "Lavada carro (Olga)", 30000, "Transporte personal", "Transferencia")
+          ],
+          terceros: [
+            m("d21-t1", "Jorge regalo navidad", 450000, "Entrada", "Transferencia", 0, 0, "externo", "Jorge"),
+            m("d21-t2", "Compra regalos Jorge", -370000, "Salida", "Transferencia", 0, 0, "externo", "Jorge"),
+            m("d21-t3", "A Silvana dinero Jorge", -80000, "Salida", "Transferencia", 0, 0, "externo", "Jorge"),
+            m("d21-t4", "Devolución anticipo técnico PC", 150000, "Entrada", "Efectivo", 0, 0, "sammy", "Técnico PC"),
+            m("d21-t5", "Préstamo mesera Marta (por cobrar)", -100000, "Salida", "Transferencia", 0, 0, "sammy", "Marta")
+          ]
+        },
+        {
+          id: "2026-12-22", fecha: "22 de diciembre", dia: "Martes", status: "cerrado",
+          saldoInicial: 1904661, efectivoCierre: 642000, bancoCierre: 1176243,
+          boldPendienteBruto: 170000, boldPctDesc: 15.01, ajuste: 5000,
+          notas: "Pendiente: diferencia +$17.899 por revisar.",
+          ingresos: [
+            m("d22-i1", "Transferencias recibidas en cuenta", 2016840, "Transferencia", "Transferencia"),
+            m("d22-i2", "Efectivo recibido por ventas", 582000, "Ventas mostrador", "Efectivo"),
+            m("d22-i3", "Venta aceite quemado", 100000, "Otro ingreso", "Efectivo"),
+            m("d22-i4", "Abono interés ahorro Bancolombia", 2, "Otro ingreso", "Transferencia")
+          ],
+          compras: [
+            m("d22-c1", "Panivoro", 161400, "Insumos / Salsas", "Transferencia"),
+            m("d22-c2", "Calypso", 488651, "Carnes / BBQ", "Tarjeta de débito"),
+            m("d22-c3", "Carnecol", 117454, "Carnes / BBQ", "Transferencia"),
+            m("d22-c4", "Ara 1", 64889, "Mercado", "Tarjeta de débito"),
+            m("d22-c5", "Litoral", 123800, "Insumos / Salsas", "Transferencia"),
+            m("d22-c6", "Ara tocineta (Alexandra)", 6900, "Carnes / BBQ", "Efectivo")
+          ],
+          nomina: [m("d22-n1", "Pago total empleados", 240000, "Nómina general / Equipo", "Mixto", 50000, 190000)],
+          otrosGastos: [
+            m("d22-o1", "Todo plástico", 132000, "Empaques", "Transferencia"),
+            m("d22-o2", "Carbón", 75000, "Insumos / Salsas", "Efectivo"),
+            m("d22-o3", "Gasolina", 50000, "Transporte, parqueo y logística", "Transferencia"),
+            m("d22-o4", "Equipo de marketing", 400000, "Marketing y redes", "Transferencia"),
+            m("d22-o5", "4x1000", 10339, "Trámites, legal y contabilidad", "Transferencia"),
+            m("d22-o6", "Domicilio pan", 5000, "Transporte, parqueo y logística", "Transferencia"),
+            m("d22-o7", "Domicilios", 33000, "Transporte, parqueo y logística", "Transferencia"),
+            m("d22-o8", "Vueltos clientes (TRF)", 38100, "Vueltos y devoluciones", "Transferencia"),
+            m("d22-o9", "Vueltos clientes (EF)", 31000, "Vueltos y devoluciones", "Efectivo")
+          ],
+          personales: [
+            m("d22-p1", "Indrive", 6000, "Transporte personal", "Transferencia"),
+            m("d22-p2", "Carnecol", 22000, "Hogar y familia", "Tarjeta de débito"),
+            m("d22-p3", "D1", 95400, "Hogar y familia", "Tarjeta de débito"),
+            m("d22-p4", "Liquidación Luisa empleada", 600000, "Hogar y familia", "Mixto", 50000, 550000),
+            m("d22-p5", "Ara 1", 67230, "Hogar y familia", "Tarjeta de débito"),
+            m("d22-p6", "Smartfit", 39996, "Salud y bienestar", "Transferencia")
+          ],
+          terceros: [
+            m("d22-t1", "Alexandra vueltos + tocineta", 17900, "Entrada", "Efectivo", 0, 0, "externo", "Alexandra"),
+            m("d22-t2", "Aplicado promo personal Alexandra", -17900, "Salida", "Transferencia", 0, 0, "externo", "Alexandra")
+          ]
+        },
+        {
+          id: "2026-12-23", fecha: "23 de diciembre", dia: "Miércoles", status: "cerrado",
+          saldoInicial: 1848243, efectivoCierre: 19900, bancoCierre: 2029839,
+          boldPendienteBruto: 160000, boldPctDesc: 14.86, ajuste: 44101,
+          notas: "Pendiente: diferencia -$9.489 por revisar.",
+          ingresos: [
+            m("d23-i1", "Transferencias recibidas en cuenta", 1735000, "Transferencia", "Transferencia"),
+            m("d23-i2", "Efectivo recibido por ventas", 120000, "Ventas mostrador", "Efectivo"),
+            m("d23-i3", "Bold recibido", 144489, "Bold liquidación", "Bold"),
+            m("d23-i4", "Abono intereses ahorro", 1, "Otro ingreso", "Transferencia")
+          ],
+          compras: [
+            m("d23-c1", "Rappi", 36500, "Mercado", "Tarjeta de débito"),
+            m("d23-c2", "Ara", 24442, "Mercado", "Tarjeta de débito"),
+            m("d23-c3", "Levitica bebidas", 83900, "Bebidas", "Transferencia"),
+            m("d23-c4", "Surti express", 128000, "Insumos / Salsas", "Transferencia"),
+            m("d23-c5", "Hielo", 10000, "Insumos / Salsas", "Efectivo"),
+            m("d23-c6", "Tienda", 7000, "Mercado", "Efectivo")
+          ],
+          nomina: [m("d23-n1", "Pago total empleados", 468000, "Nómina general / Equipo", "Mixto", 200000, 268000)],
+          otrosGastos: [
+            m("d23-o1", "Gasolina", 40000, "Transporte, parqueo y logística", "Tarjeta de débito"),
+            m("d23-o2", "4x1000", 6220, "Trámites, legal y contabilidad", "Transferencia"),
+            m("d23-o3", "Domicilios", 30000, "Transporte, parqueo y logística", "Transferencia"),
+            m("d23-o4", "Vueltos clientes", 24000, "Vueltos y devoluciones", "Efectivo")
+          ],
+          personales: [
+            m("d23-p1", "Fritos", 8500, "Retiros / ocio", "Efectivo"),
+            m("d23-p2", "Basketball Samuel", 125000, "Retiros / ocio", "Transferencia"),
+            m("d23-p3", "Desayuno", 26500, "Retiros / ocio", "Efectivo"),
+            m("d23-p4", "Maquillaje", 48000, "Retiros / ocio", "Transferencia"),
+            m("d23-p5", "Agua", 3200, "Hogar y familia", "Efectivo"),
+            m("d23-p6", "Camisetas navidad", 87000, "Hogar y familia", "Efectivo"),
+            m("d23-p7", "Pijamas navidad", 180000, "Hogar y familia", "Efectivo"),
+            m("d23-p8", "Perfume", 10000, "Retiros / ocio", "Efectivo"),
+            m("d23-p9", "Regalo Samuel", 80000, "Hogar y familia", "Efectivo"),
+            m("d23-p10", "Parqueo", 10800, "Transporte personal", "Efectivo"),
+            m("d23-p11", "Cambio boquilla sala", 40000, "Hogar y familia", "Transferencia"),
+            m("d23-p12", "Dollar City", 28500, "Hogar y familia", "Efectivo"),
+            m("d23-p13", "Almuerzo", 44000, "Hogar y familia", "Transferencia"),
+            m("d23-p14", "Domi", 7500, "Transporte personal", "Efectivo"),
+            m("d23-p15", "Stefy", 10000, "Hogar y familia", "Transferencia"),
+            m("d23-p16", "Éxito", 134200, "Hogar y familia", "Efectivo"),
+            m("d23-p17", "Cena", 157333, "Retiros / ocio", "Tarjeta de débito")
+          ],
+          terceros: [
+            m("d23-t1", "Stefy", 15500, "Entrada", "Transferencia", 0, 0, "externo", "Stefy"),
+            m("d23-t2", "Yura presta para vuelto", 1000, "Entrada", "Efectivo", 0, 0, "externo", "Yura")
+          ]
+        },
+        {
+          id: "2026-12-24", fecha: "24 de diciembre", dia: "Jueves", status: "cerrado",
+          saldoInicial: 2049739, efectivoCierre: 19900, bancoCierre: 877934,
+          boldPendienteBruto: 0, boldPctDesc: 14.86, ajuste: -2,
+          notas: "Cerrado por festividad. Pendiente: confirmar 4x1000, intereses y captura banco.",
+          ingresos: [
+            m("d24-i1", "Bold recibido", 136228, "Bold liquidación", "Bold"),
+            m("d24-i2", "Abono interés ahorros", 3, "Otro ingreso", "Transferencia")
+          ],
+          compras: [m("d24-c1", "Calypso", 1026093, "Carnes / BBQ", "Tarjeta de débito")],
+          nomina: [],
+          otrosGastos: [m("d24-o1", "4x1000", 7801, "Trámites, legal y contabilidad", "Transferencia")],
+          personales: [
+            m("d24-p1", "Rappi", 14700, "Hogar y familia", "Tarjeta de débito"),
+            m("d24-p2", "Basket Samuel", 50000, "Retiros / ocio", "Transferencia"),
+            m("d24-p3", "Rappi verduras", 50300, "Hogar y familia", "Tarjeta de débito"),
+            m("d24-p4", "Rappi almuerzo", 44550, "Hogar y familia", "Tarjeta de débito"),
+            m("d24-p5", "Palacio del peluquero", 39590, "Retiros / ocio", "Tarjeta de débito"),
+            m("d24-p6", "Sao", 35600, "Hogar y familia", "Tarjeta de débito"),
+            m("d24-p7", "Indrive", 19500, "Transporte personal", "Transferencia")
+          ],
+          terceros: []
+        }
+      ];
+    }
+
+    function defaultCustomCategories() { return { otrosGastos: [], personales: [] }; }
+
+    function normalizeCustomCategories(raw) {
+      const base = defaultCustomCategories();
+      if (!raw || typeof raw !== "object") return base;
+      ["otrosGastos", "personales"].forEach(k => {
+        if (Array.isArray(raw[k])) base[k] = [...new Set(raw[k].map(x => String(x || "").trim()).filter(Boolean))];
+      });
+      return base;
+    }
+
+    function normalizeDays(days) {
+      const buckets = ["ingresos", "compras", "nomina", "otrosGastos", "personales", "terceros"];
+      return (days || []).map(d => {
+        const copy = { ...d };
+        buckets.forEach(b => {
+          copy[b] = (Array.isArray(copy[b]) ? copy[b] : []).map(mov => {
+            const norm = {
+              ...mov,
+              medio: mov.medio || "Efectivo",
+              montoEfectivo: mov.medio === "Mixto" ? Number(mov.montoEfectivo) || 0 : undefined,
+              montoTransferencia: mov.medio === "Mixto" ? Number(mov.montoTransferencia) || 0 : undefined
+            };
+            if (b === "terceros") {
+              norm.destinoTercero = norm.destinoTercero === "externo" ? "externo" : "sammy";
+              norm.personaRef = String(norm.personaRef || "").trim();
+              const esSalida = norm.cat === "Salida" || Number(norm.monto) < 0;
+              norm.cat = esSalida ? "Salida" : "Entrada";
+              if (norm.medio === "Mixto") {
+                norm.montoEfectivo = resolveMovementSign("terceros", norm.cat, norm.montoEfectivo);
+                norm.montoTransferencia = resolveMovementSign("terceros", norm.cat, norm.montoTransferencia);
+                norm.monto = norm.montoEfectivo + norm.montoTransferencia;
+              } else {
+                norm.monto = resolveMovementSign("terceros", norm.cat, norm.monto);
+              }
+            }
+            return norm;
+          });
+        });
+        return copy;
+      });
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.days) && parsed.days.length) {
+            return {
+              currentId: parsed.currentId || parsed.days[parsed.days.length - 1].id,
+              days: normalizeDays(parsed.days),
+              customCategories: normalizeCustomCategories(parsed.customCategories),
+              inventoryEstimate: Number(parsed.inventoryEstimate ?? 1000000) || 0
+            };
+          }
+        }
+      } catch (e) {}
+      return { currentId: "2026-12-24", days: buildBaseDays(), customCategories: defaultCustomCategories(), inventoryEstimate: 1000000 };
+    }
+
+    let state = loadState();
+    let activeExpenseFilter = "all";
+    let currentView = "dashboard";
+    let reportRange = "all";
+    let lastRangeSummaryText = "";
+
+    function getCategoriesForBucket(bucket) {
+      const base = BASE_CATEGORIES[bucket] || ["General"];
+      if (bucket === "otrosGastos" || bucket === "personales") {
+        const extra = (state.customCategories && state.customCategories[bucket]) || [];
+        return [...new Set([...base, ...extra])];
+      }
+      return base;
+    }
+
+    function persist() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.remove("opacity-0");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add("opacity-0"), 1900);
+    }
+
+    function cop(n) { return new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(Number(n) || 0); }
+
+    function formatMedioLabel(mov) {
+      if (mov.medio === "Mixto") {
+        return `Mixto (Efec ${cop(Math.abs(mov.montoEfectivo))} · Transf ${cop(Math.abs(mov.montoTransferencia))})`;
+      }
+      return mov.medio || "Sin medio";
+    }
+
+    function formatTerceroMeta(mov) {
+      const dest = mov.destinoTercero === "externo" ? "Externo" : "Sammy's";
+      return mov.personaRef ? `${dest} · ${mov.personaRef}` : dest;
+    }
+
+    function getDay(id = state.currentId) { return state.days.find(d => d.id === id) || state.days[state.days.length - 1]; }
+
+    function calcDay(d) {
+      const sum = arr => (arr || []).reduce((acc, mov) => acc + (Number(mov.monto) || 0), 0);
+      const ing = sum(d.ingresos);
+      const devoluciones = (d.ingresos || []).filter(mov => Number(mov.monto) < 0).reduce((acc, mov) => acc + Math.abs(Number(mov.monto) || 0), 0);
+      const compras = sum(d.compras), nomina = sum(d.nomina), otros = sum(d.otrosGastos), pers = sum(d.personales);
+      const tercerosList = d.terceros || [];
+      const tercerosNeto = sum(tercerosList);
+      const tercerosExternoIn = tercerosList.filter(t => t.destinoTercero === "externo" && Number(t.monto) > 0).reduce((a, t) => a + Number(t.monto), 0);
+      const tercerosExternoOut = tercerosList.filter(t => t.destinoTercero === "externo" && Number(t.monto) < 0).reduce((a, t) => a + Math.abs(Number(t.monto)), 0);
+      const tercerosExternoNeto = tercerosExternoIn - tercerosExternoOut;
+      const tercerosSammyNeto = tercerosNeto - tercerosExternoNeto;
+      const entradas = Number(d.saldoInicial || 0) + ing;
+      const salidas = compras + nomina + otros + pers;
+      const negocioOut = compras + nomina + otros;
+      const teorico = entradas - salidas + tercerosNeto + Number(d.ajuste || 0);
+      const efectivo = Number(d.efectivoCierre || 0), banco = Number(d.bancoCierre || 0), real = efectivo + banco, dif = real - teorico;
+      const boldBruto = Number(d.boldPendienteBruto || 0), boldPct = Number(d.boldPctDesc ?? 14.86), boldNeto = boldBruto * (1 - boldPct / 100);
+      return { ing, devoluciones, compras, nomina, otros, pers, tercerosNeto, tercerosExternoIn, tercerosExternoOut, tercerosExternoNeto, tercerosSammyNeto, negocioOut, entradas, salidas, teorico, efectivo, banco, real, dif, boldBruto, boldNeto };
+    }
+
+    function getActiveReceivables() {
+      const silvioBase = 200000;
+      const silvioDescuento = 59900;
+      const silvioAbonos = silvioDescuento + state.days.reduce((s, d) => s + (d.terceros || []).filter(t => /silvio/i.test(`${t.desc} ${t.personaRef || ""}`) && Number(t.monto) > 0).reduce((a, t) => a + Number(t.monto), 0), 0);
+      const silvioSaldo = Math.max(0, silvioBase - silvioAbonos);
+      const martaSaldo = Math.max(0, -state.days.reduce((s, d) => s + (d.terceros || []).filter(t => /marta/i.test(`${t.desc} ${t.personaRef || ""}`) && Number(t.monto) < 0).reduce((a, t) => a + Number(t.monto), 0), 0));
+
+      const byRef = {};
+      state.days.forEach(d => {
+        (d.terceros || []).forEach(t => {
+          const ref = String(t.personaRef || "").trim();
+          if (!ref) return;
+          if (/^(silvio|marta)$/i.test(ref)) return;
+          byRef[ref] = (byRef[ref] || 0) + (Number(t.monto) || 0);
+        });
+      });
+      const openRefs = Object.entries(byRef).filter(([, net]) => Math.abs(net) >= 1000);
+      const extraReceivables = openRefs.filter(([, net]) => net < 0).reduce((a, [, net]) => a + Math.abs(net), 0);
+      const total = silvioSaldo + martaSaldo + extraReceivables;
+      return { silvioSaldo, martaSaldo, extraReceivables, openRefs, total };
+    }
+
+    function updateInventoryEstimate(val) {
+      state.inventoryEstimate = Math.max(0, Number(val) || 0);
+      persist();
+      renderReports();
+    }
+
+    function parseIsoDate(iso) { const [y, m, d] = String(iso || "2026-12-24").split("-").map(Number); return new Date(Date.UTC(y || 2026, (m || 12) - 1, d || 24)); }
+    function formatIsoDate(dt) { return dt.toISOString().slice(0, 10); }
+    function formatSpanishDate(iso) { const s = new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "long", timeZone: "UTC" }).format(parseIsoDate(iso)); return s.charAt(0).toUpperCase() + s.slice(1); }
+    function formatSpanishWeekday(iso) { const s = new Intl.DateTimeFormat("es-CO", { weekday: "long", timeZone: "UTC" }).format(parseIsoDate(iso)); return s.charAt(0).toUpperCase() + s.slice(1); }
+
+    function getAvailableYears() {
+      return [...new Set(state.days.map(d => String(d.id || "").slice(0, 4)).filter(Boolean))].sort((a, b) => b.localeCompare(a));
+    }
+
+    function getAvailableMonthsForYear(year) {
+      return [...new Set(
+        state.days
+          .filter(d => year === "all" || String(d.id || "").startsWith(`${year}-`))
+          .map(d => String(d.id || "").slice(5, 7))
+          .filter(m => MONTH_NAMES[m])
+      )].sort((a, b) => a.localeCompare(b));
+    }
+
+    function syncPeriodSelects(yearSelId, monthSelId, defaultToLatest = false) {
+      const ySel = document.getElementById(yearSelId);
+      const mSel = document.getElementById(monthSelId);
+      if (!ySel || !mSel) return;
+
+      const years = getAvailableYears();
+      const prevY = ySel.value;
+      const latestDay = [...state.days].sort((a, b) => b.id.localeCompare(a.id))[0];
+      const latestY = latestDay ? latestDay.id.slice(0, 4) : "2026";
+      const latestM = latestDay ? latestDay.id.slice(5, 7) : "12";
+
+      ySel.innerHTML = `<option value="all">Todos los años</option>` + years.map(y => `<option value="${y}">${y}</option>`).join("");
+      if (prevY && (prevY === "all" || years.includes(prevY))) {
+        ySel.value = prevY;
+      } else if (defaultToLatest && years.includes(latestY)) {
+        ySel.value = latestY;
+      } else {
+        ySel.value = "all";
+      }
+
+      const months = getAvailableMonthsForYear(ySel.value);
+      const prevM = mSel.value;
+      mSel.innerHTML = `<option value="all">Todos los meses</option>` + months.map(mm => `<option value="${mm}">${MONTH_NAMES[mm]}</option>`).join("");
+      if (prevM && (prevM === "all" || months.includes(prevM))) {
+        mSel.value = prevM;
+      } else if (defaultToLatest && ySel.value === latestY && months.includes(latestM)) {
+        mSel.value = latestM;
+      } else {
+        mSel.value = "all";
+      }
+    }
+
+    function filterDaysByPeriod(days, year, month) {
+      return days.filter(d => {
+        const id = String(d.id || "");
+        if (year && year !== "all" && !id.startsWith(`${year}-`)) return false;
+        if (month && month !== "all" && id.slice(5, 7) !== month) return false;
+        return true;
+      });
+    }
+
+    function onReportPeriodChange() {
+      syncPeriodSelects("rep-year", "rep-month", false);
+      renderReports();
+    }
+
+    function createNextDay() {
+      const sorted = [...state.days].sort((a, b) => a.id.localeCompare(b.id));
+      const baseDay = sorted[sorted.length - 1] || getDay("2026-12-24");
+      const nextDt = parseIsoDate(baseDay.id); nextDt.setUTCDate(nextDt.getUTCDate() + 1);
+      const nextId = formatIsoDate(nextDt);
+      const existing = state.days.find(d => d.id === nextId);
+      if (existing) { state.currentId = existing.id; persist(); renderAll(); switchView("registro"); showToast(`${existing.fecha} ya existía`); return; }
+      const c = calcDay(baseDay);
+      state.days.push({
+        id: nextId, fecha: formatSpanishDate(nextId), dia: formatSpanishWeekday(nextId), status: "abierto",
+        saldoInicial: c.real, efectivoCierre: c.efectivo, bancoCierre: c.banco,
+        boldPendienteBruto: 0, boldPctDesc: Number(baseDay.boldPctDesc ?? 14.86), ajuste: 0,
+        notas: `Apertura ${formatSpanishDate(nextId)} heredando cierre real del ${baseDay.fecha}.`,
+        ingresos: [], compras: [], nomina: [], otrosGastos: [], personales: [], terceros: []
+      });
+      state.currentId = nextId; persist(); renderAll(); switchView("registro"); showToast(`Creado ${formatSpanishDate(nextId)}`);
+    }
+
+    function deleteDay(id) {
+      if (state.days.length <= 1) return showToast("Debe quedar al menos un día");
+      state.days = state.days.filter(d => d.id !== id);
+      if (state.currentId === id) state.currentId = [...state.days].sort((a, b) => b.id.localeCompare(a.id))[0].id;
+      persist(); renderAll(); showToast("Día eliminado");
+    }
+
+    function changeDay(id) { state.currentId = id; persist(); renderAll(); }
+    function changeDayId(newId) { if (!newId) return; const d = getDay(); if (state.days.some(x => x.id === newId && x !== d)) return showToast("Ya existe esa fecha"); d.id = newId; d.fecha = formatSpanishDate(newId); d.dia = formatSpanishWeekday(newId); state.currentId = newId; persist(); renderAll(); }
+    function updateDayField(field, val) { getDay()[field] = val; persist(); renderHeader(); renderDashboard(); renderHistory(); }
+    function updateNumField(field, val) { getDay()[field] = Number(val) || 0; persist(); renderHeader(); renderDashboard(); renderHistory(); }
+
+    function onBucketChange() {
+      syncCategoryOptions();
+      toggleTercerosFields();
+      updateDirectionBadge();
+    }
+
+    function updateDirectionBadge() {
+      const badge = document.getElementById("m-direction-badge");
+      if (!badge) return;
+      const bucket = document.getElementById("m-bucket").value;
+      const cat = document.getElementById("m-cat").value;
+      const entra = isCashInflow(bucket, cat);
+      badge.textContent = entra ? "+ ENTRA A CAJA" : "- SALE DE CAJA";
+      badge.className = `px-2.5 py-0.5 rounded-full text-[11px] font-extrabold tabular-nums ${entra ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/35" : "bg-rose-500/15 text-rose-300 border border-rose-500/35"}`;
+    }
+
+    function toggleTercerosFields() {
+      const isTerceros = document.getElementById("m-bucket").value === "terceros";
+      document.getElementById("m-terceros-row").classList.toggle("hidden", !isTerceros);
+      document.getElementById("m-terceros-row").classList.toggle("grid", isTerceros);
+    }
+
+    function toggleMixtoFields() {
+      const isMixto = document.getElementById("m-medio").value === "Mixto";
+      document.getElementById("m-mixto-row").classList.toggle("hidden", !isMixto);
+      if (isMixto) syncMixtoTotal();
+    }
+
+    function syncMixtoTotal() {
+      if (document.getElementById("m-medio").value !== "Mixto") return;
+      const ef = Number(document.getElementById("m-mixto-efec").value) || 0;
+      const tr = Number(document.getElementById("m-mixto-transf").value) || 0;
+      if (ef + tr > 0) document.getElementById("m-monto").value = ef + tr;
+    }
+
+    function syncCategoryOptions(selectedVal) {
+      const bucket = document.getElementById("m-bucket").value;
+      const sel = document.getElementById("m-cat");
+      const cats = getCategoriesForBucket(bucket);
+      sel.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join("");
+      if (selectedVal && cats.includes(selectedVal)) sel.value = selectedVal;
+      document.getElementById("m-custom-cat-row").classList.toggle("hidden", !(bucket === "otrosGastos" || bucket === "personales"));
+      updateDirectionBadge();
+    }
+
+    function addCustomCategory(bucket, rawName) {
+      if (bucket !== "otrosGastos" && bucket !== "personales") return null;
+      const clean = String(rawName || "").trim(); if (!clean) return null;
+      state.customCategories = normalizeCustomCategories(state.customCategories);
+      const existsBase = (BASE_CATEGORIES[bucket] || []).some(c => c.toLowerCase() === clean.toLowerCase());
+      const existingCustom = state.customCategories[bucket].find(c => c.toLowerCase() === clean.toLowerCase());
+      if (existingCustom) return existingCustom;
+      if (!existsBase) { state.customCategories[bucket].push(clean); persist(); }
+      return clean;
+    }
+
+    function addCustomCategoryFromForm() {
+      const bucket = document.getElementById("m-bucket").value, input = document.getElementById("m-new-cat");
+      const added = addCustomCategory(bucket, input.value);
+      if (!added) return showToast("Escribe un nombre de categoría");
+      input.value = ""; syncCategoryOptions(added); renderSettings(); showToast(`Categoría "${added}" lista`);
+    }
+
+    function addConfigCategory(bucket, inputId) {
+      const input = document.getElementById(inputId);
+      const added = addCustomCategory(bucket, input.value);
+      if (!added) return showToast("Escribe un nombre de categoría");
+      input.value = ""; syncCategoryOptions(); renderSettings(); showToast(`Categoría "${added}" guardada`);
+    }
+
+    function removeCustomCategory(bucket, name) {
+      state.customCategories = normalizeCustomCategories(state.customCategories);
+      state.customCategories[bucket] = state.customCategories[bucket].filter(c => c !== name);
+      persist(); syncCategoryOptions(); renderSettings(); showToast("Categoría personalizada eliminada");
+    }
+
+    function addMovement(ev) {
+      ev.preventDefault();
+      const d = getDay(), bucket = document.getElementById("m-bucket").value, desc = document.getElementById("m-desc").value.trim();
+      const medio = document.getElementById("m-medio")?.value || "Efectivo";
+      const pendingNewCat = document.getElementById("m-new-cat")?.value.trim();
+      let cat = document.getElementById("m-cat").value;
+      if ((bucket === "otrosGastos" || bucket === "personales") && pendingNewCat) { const saved = addCustomCategory(bucket, pendingNewCat); if (saved) cat = saved; }
+      if (!desc) return;
+
+      let monto = 0, montoEfectivo = 0, montoTransferencia = 0;
+      if (medio === "Mixto") {
+        montoEfectivo = resolveMovementSign(bucket, cat, document.getElementById("m-mixto-efec").value);
+        montoTransferencia = resolveMovementSign(bucket, cat, document.getElementById("m-mixto-transf").value);
+        monto = montoEfectivo + montoTransferencia;
+        if (monto === 0) return showToast("Ingresa el monto en efectivo y/o transferencia");
+      } else {
+        monto = resolveMovementSign(bucket, cat, document.getElementById("m-monto").value);
+        if (monto === 0) return;
+      }
+
+      const mov = { id: Date.now().toString(36), desc, monto, cat, medio };
+      if (medio === "Mixto") { mov.montoEfectivo = montoEfectivo; mov.montoTransferencia = montoTransferencia; }
+      if (bucket === "terceros") {
+        mov.destinoTercero = document.getElementById("m-tercero-destino")?.value === "sammy" ? "sammy" : "externo";
+        mov.personaRef = String(document.getElementById("m-tercero-ref")?.value || "").trim();
+      }
+      d[bucket] = d[bucket] || []; d[bucket].push(mov);
+      document.getElementById("m-desc").value = ""; document.getElementById("m-monto").value = "";
+      document.getElementById("m-mixto-efec").value = ""; document.getElementById("m-mixto-transf").value = "";
+      if (document.getElementById("m-tercero-ref")) document.getElementById("m-tercero-ref").value = "";
+      if (document.getElementById("m-new-cat")) document.getElementById("m-new-cat").value = "";
+      persist(); renderAll(); syncCategoryOptions(cat); toggleTercerosFields(); showToast(monto >= 0 ? "Entrada registrada" : "Salida registrada");
+    }
+
+    function deleteMovement(bucket, id) { const d = getDay(); d[bucket] = (d[bucket] || []).filter(mov => mov.id !== id); persist(); renderAll(); showToast("Movimiento eliminado"); }
+
+    function switchView(view) {
+      currentView = view;
+      const map = { dashboard: "view-dashboard", registro: "view-registro", gastos: "view-gastos", historial: "view-historial", reportes: "view-reportes", ajustes: "view-ajustes" };
+      Object.values(map).forEach(id => document.getElementById(id).classList.add("hidden"));
+      document.getElementById(map[view]).classList.remove("hidden");
+      document.querySelectorAll("nav [data-nav]").forEach(btn => { btn.className = `py-2.5 flex flex-col items-center gap-0.5 ${btn.dataset.nav === view ? "text-bbq-400" : "text-[#b8aba0]"}`; });
+      if (view === "historial") renderHistory();
+      if (view === "reportes") renderReports();
+      if (view === "ajustes") renderSettings();
+    }
+
+    function setReportRange(range) {
+      reportRange = range;
+      document.querySelectorAll(".rep-range-btn").forEach(btn => { btn.className = `rep-range-btn px-2.5 py-1 rounded-xl text-xs font-bold ${String(btn.dataset.range) === String(range) ? "bg-bbq-500 text-coal-950" : "bg-coal-800 text-[#b8aba0]"}`; });
+      renderReports();
+    }
+
+    function renderHeader() {
+      const d = getDay(), sorted = [...state.days].sort((a, b) => b.id.localeCompare(a.id));
+      const yr = String(d.id || "").slice(0, 4);
+      document.getElementById("header-sub").textContent = `${d.dia} · ${yr} · ${d.status.toUpperCase()}`;
+      document.getElementById("header-day-select").innerHTML = sorted.map(x => `<option value="${x.id}" ${x.id === d.id ? "selected" : ""}>${x.fecha} (${x.id.slice(0, 4)})</option>`).join("");
+    }
+
+    function renderDashboard() {
+      const d = getDay(), c = calcDay(d);
+      document.getElementById("dash-real").textContent = cop(c.real);
+      document.getElementById("dash-date-label").textContent = `${d.fecha} de ${d.id.slice(0, 4)} (${d.dia})`;
+      const badge = document.getElementById("dash-diff-badge");
+      badge.textContent = `Dif: ${c.dif >= 0 ? "+" : ""}${cop(c.dif)}`;
+      badge.className = `px-3 py-1 rounded-full text-xs font-extrabold tabular-nums ${c.dif === 0 ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/40" : "bg-amber-500/15 text-amber-300 border border-amber-500/40"}`;
+      document.getElementById("dash-efec").textContent = cop(c.efectivo);
+      document.getElementById("dash-banco").textContent = cop(c.banco);
+      document.getElementById("dash-bold-neto").textContent = cop(c.boldNeto);
+      document.getElementById("kpi-init").textContent = cop(d.saldoInicial);
+      document.getElementById("kpi-in").textContent = cop(c.entradas);
+      document.getElementById("kpi-out").textContent = cop(c.salidas);
+      document.getElementById("kpi-theo").textContent = cop(c.teorico);
+      const allMovs = Object.keys(BUCKET_LABELS).flatMap(b => (d[b] || []).map(mov => ({ ...mov, bucket: b })));
+      document.getElementById("dash-mov-count").textContent = allMovs.length;
+      document.getElementById("dash-mov-list").innerHTML = allMovs.length
+        ? allMovs.map(mov => {
+            const extra = mov.bucket === "terceros" ? ` · [${formatTerceroMeta(mov)}]` : "";
+            const amtColor = mov.bucket === "terceros" ? (mov.monto >= 0 ? "text-emerald-400" : "text-rose-400") : (mov.bucket === "ingresos" && mov.monto >= 0 ? "text-emerald-400" : "text-bbq-400");
+            return `<div class="py-2 flex items-center justify-between gap-2"><div class="min-w-0"><p class="font-bold truncate">${mov.desc}</p><p class="text-[11px] text-[#b8aba0]">${BUCKET_LABELS[mov.bucket]} · ${mov.cat || "General"} · ${formatMedioLabel(mov)}${extra}</p></div><span class="font-extrabold tabular-nums ${amtColor}">${mov.monto < 0 ? "-" : ""}${cop(Math.abs(mov.monto))}</span></div>`;
+          }).join("")
+        : `<p class="py-4 text-center text-[#b8aba0]">Sin movimientos registrados en este día.</p>`;
+    }
+
+    function renderRegistro() {
+      const d = getDay();
+      ["id", "fecha", "dia", "status", "saldoInicial", "efectivoCierre", "bancoCierre", "boldPendienteBruto", "boldPctDesc", "ajuste", "notas"].forEach(k => { const el = document.getElementById(`f-${k}`); if (el) el.value = d[k] ?? ""; });
+      document.getElementById("reg-buckets").innerHTML = Object.keys(BUCKET_LABELS).map(bucket => {
+        const list = d[bucket] || [], total = list.reduce((s, mov) => s + (Number(mov.monto) || 0), 0);
+        return `<div class="bg-coal-900 border border-coal-700/70 rounded-2xl p-3.5 space-y-2"><div class="flex items-center justify-between"><h3 class="text-xs font-extrabold uppercase tracking-wider text-bbq-400">${BUCKET_LABELS[bucket]}</h3><span class="text-xs font-extrabold tabular-nums">${total < 0 ? "-" : ""}${cop(Math.abs(total))}</span></div>${list.length ? list.map(mov => { const extra = bucket === "terceros" ? ` · <span class="text-sky-300">${formatTerceroMeta(mov)}</span>` : ""; return `<div class="flex items-center justify-between gap-2 text-xs bg-coal-950/70 rounded-xl px-3 py-2"><div class="min-w-0"><p class="font-bold truncate">${mov.desc}</p><p class="text-[11px] text-[#b8aba0]">${mov.cat || "General"} · ${formatMedioLabel(mov)}${extra}</p></div><div class="flex items-center gap-2 shrink-0"><span class="font-extrabold tabular-nums ${bucket === "terceros" ? (mov.monto >= 0 ? "text-emerald-400" : "text-rose-400") : ""}">${mov.monto < 0 ? "-" : ""}${cop(Math.abs(mov.monto))}</span><button onclick="deleteMovement('${bucket}','${mov.id}')" class="text-rose-300 font-bold px-1.5">✕</button></div></div>`; }).join("") : `<p class="text-[11px] text-[#b8aba0]">Vacío</p>`}</div>`;
+      }).join("");
+    }
+
+    function renderGastos() {
+      const d = getDay(), buckets = ["compras", "nomina", "otrosGastos", "personales", "terceros"];
+      document.getElementById("gastos-chips").innerHTML = ["all", ...buckets].map(b => `<button onclick="activeExpenseFilter='${b}';renderGastos();" class="px-2.5 py-1 rounded-xl text-xs font-bold ${activeExpenseFilter === b ? "bg-bbq-500 text-coal-950" : "bg-coal-800 text-[#b8aba0]"}">${b === "all" ? "Todos" : BUCKET_LABELS[b]}</button>`).join("");
+      const rows = (activeExpenseFilter === "all" ? buckets : [activeExpenseFilter]).flatMap(b => (d[b] || []).map(mov => ({ ...mov, bucket: b })));
+      document.getElementById("gastos-list").innerHTML = rows.length ? rows.map(mov => { const extra = mov.bucket === "terceros" ? ` · [${formatTerceroMeta(mov)}]` : ""; const amtColor = mov.bucket === "terceros" ? (mov.monto >= 0 ? "text-emerald-400" : "text-rose-400") : "text-rose-400"; return `<div class="py-2.5 flex items-center justify-between gap-2"><div><p class="font-bold">${mov.desc}</p><p class="text-[11px] text-[#b8aba0]">${BUCKET_LABELS[mov.bucket]} · ${mov.cat || "General"} · ${formatMedioLabel(mov)}${extra}</p></div><span class="font-extrabold tabular-nums ${amtColor}">${mov.monto < 0 ? "-" : ""}${cop(Math.abs(mov.monto))}</span></div>`; }).join("") : `<p class="py-6 text-center text-[#b8aba0]">No hay gastos para este filtro.</p>`;
+    }
+
+    function renderHistory() {
+      syncPeriodSelects("hist-year", "hist-month", false);
+      const yr = document.getElementById("hist-year").value, mo = document.getElementById("hist-month").value;
+      const st = document.getElementById("hist-status").value, from = document.getElementById("hist-from").value, to = document.getElementById("hist-to").value;
+      const rows = filterDaysByPeriod([...state.days].sort((a, b) => b.id.localeCompare(a.id)), yr, mo)
+        .filter(d => (st === "all" || d.status === st) && (!from || d.id >= from) && (!to || d.id <= to));
+      document.getElementById("hist-list").innerHTML = rows.length
+        ? rows.map(d => { const c = calcDay(d); return `<div class="bg-coal-900 border border-coal-700/80 rounded-2xl p-3.5 flex items-center justify-between gap-3"><div class="min-w-0"><p class="text-sm font-extrabold truncate">${d.fecha} ${d.id.slice(0, 4)} <span class="text-[11px] font-semibold text-[#b8aba0]">· ${d.dia} · ${d.status}</span></p><p class="text-[11px] text-[#b8aba0] tabular-nums">In: ${cop(c.entradas)} · Out op: ${cop(c.salidas)} · Pers: ${cop(c.pers)} · Real: <strong class="text-white">${cop(c.real)}</strong></p></div><div class="flex items-center gap-1.5 shrink-0"><button onclick="state.currentId='${d.id}';persist();renderAll();switchView('registro');" class="bg-bbq-500/15 border border-bbq-500/40 text-bbq-400 px-3 py-1.5 rounded-xl text-xs font-bold">Editar día</button><button onclick="deleteDay('${d.id}')" class="bg-rose-500/15 border border-rose-500/40 text-rose-300 px-2.5 py-1.5 rounded-xl text-xs font-bold">✕</button></div></div>`; }).join("")
+        : `<div class="bg-coal-900 border border-coal-700/80 rounded-2xl p-6 text-center text-xs text-[#b8aba0]">No hay días en ese año, mes o filtro.</div>`;
+    }
+
+    function renderReportsChart(daysAsc) {
+      const container = document.getElementById("rep-chart");
+      if (!daysAsc.length) { container.innerHTML = `<p class="text-xs text-[#b8aba0] py-6 text-center">Sin datos para graficar.</p>`; return; }
+      const items = daysAsc.map(d => { const c = calcDay(d); return { label: String(d.id || "").split("-")[2] || d.fecha, fecha: `${d.fecha} ${d.id.slice(0, 4)}`, ing: Math.max(0, c.ing), out: c.salidas, net: c.ing - c.salidas }; });
+      const maxVal = Math.max(1, ...items.flatMap(x => [x.ing, x.out]));
+      const barGroupW = 34, gap = 8, padL = 8, padR = 8, padT = 14, chartH = 128, labelH = 22;
+      const width = Math.max(320, padL + padR + items.length * (barGroupW + gap) - gap), height = padT + chartH + labelH;
+      const barsSvg = items.map((it, idx) => { const x = padL + idx * (barGroupW + gap), ingH = Math.round((it.ing / maxVal) * chartH), outH = Math.round((it.out / maxVal) * chartH), bw = 14; return `<g><title>${it.fecha}: In ${cop(it.ing)} · Out op ${cop(it.out)} · Utilidad neta (incl. otros ingresos) ${cop(it.net)}</title><rect x="${x}" y="${padT + chartH - ingH}" width="${bw}" height="${ingH}" rx="4" fill="#34d399" opacity="0.92" /><rect x="${x + bw + 4}" y="${padT + chartH - outH}" width="${bw}" height="${outH}" rx="4" fill="#fb7185" opacity="0.9" /><text x="${x + barGroupW / 2}" y="${height - 6}" text-anchor="middle" fill="#b8aba0" font-size="10">${it.label}</text></g>`; }).join("");
+      container.innerHTML = `<svg viewBox="0 0 ${width} ${height}" class="w-full min-w-[340px] h-44 select-none"><line x1="${padL}" y1="${padT + chartH}" x2="${width - padR}" y2="${padT + chartH}" stroke="#38312e" /><line x1="${padL}" y1="${padT + chartH * 0.5}" x2="${width - padR}" y2="${padT + chartH * 0.5}" stroke="#26211f" stroke-dasharray="3 3" />${barsSvg}</svg>`;
+    }
+
+    function renderCashLineChart(daysAsc) {
+      const container = document.getElementById("rep-cash-chart");
+      if (!daysAsc.length) { container.innerHTML = `<p class="text-xs text-[#b8aba0] py-6 text-center">Sin datos para graficar.</p>`; return; }
+      const pts = daysAsc.map(d => { const c = calcDay(d); return { label: String(d.id || "").split("-")[2] || d.fecha, fecha: `${d.fecha} ${d.id.slice(0, 4)}`, real: c.real, theo: c.teorico, dif: c.dif }; });
+      const vals = pts.flatMap(p => [p.real, p.theo]), minV = Math.min(...vals), maxV = Math.max(...vals), span = Math.max(1, maxV - minV);
+      const padX = 14, padY = 16, w = Math.max(320, pts.length * 36), h = 144, plotH = h - padY * 2 - 18;
+      const xAt = i => padX + (pts.length === 1 ? w / 2 : (i / (pts.length - 1)) * (w - padX * 2));
+      const yAt = v => padY + plotH - ((v - minV) / span) * plotH;
+      const realPath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${xAt(i)},${yAt(p.real)}`).join(" "), theoPath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${xAt(i)},${yAt(p.theo)}`).join(" ");
+      const dots = pts.map((p, i) => `<g><title>${p.fecha}: Real ${cop(p.real)} · Teórico ${cop(p.theo)} · Dif ${cop(p.dif)}</title><circle cx="${xAt(i)}" cy="${yAt(p.theo)}" r="3" fill="#38bdf8" /><circle cx="${xAt(i)}" cy="${yAt(p.real)}" r="3.5" fill="#fb923c" /><text x="${xAt(i)}" y="${h - 4}" text-anchor="middle" fill="#b8aba0" font-size="10">${p.label}</text></g>`).join("");
+      container.innerHTML = `<svg viewBox="0 0 ${w} ${h}" class="w-full min-w-[340px] h-36 select-none"><path d="${theoPath}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3" opacity="0.85" /><path d="${realPath}" fill="none" stroke="#fb923c" stroke-width="2.5" />${dots}</svg>`;
+    }
+
+    function renderReports() {
+      syncPeriodSelects("rep-year", "rep-month", false);
+      const yr = document.getElementById("rep-year").value, mo = document.getElementById("rep-month").value;
+      const allDesc = [...state.days].sort((a, b) => b.id.localeCompare(a.id));
+      const globalLatest = allDesc[0], globalLatestCalc = globalLatest ? calcDay(globalLatest) : { real: 0 };
+
+      const scopedAllAsc = filterDaysByPeriod([...state.days].sort((a, b) => a.id.localeCompare(b.id)), yr, mo);
+      const scopedAllDesc = [...scopedAllAsc].reverse();
+      const chartAsc = reportRange === "all" ? scopedAllAsc : scopedAllAsc.slice(-Number(reportRange));
+      const latest = scopedAllDesc[0], latestCalc = latest ? calcDay(latest) : { real: 0, efectivo: 0, banco: 0, boldBruto: 0, boldNeto: 0 };
+
+      const totals = scopedAllAsc.reduce((acc, d) => {
+        const c = calcDay(d);
+        acc.ing += c.ing; acc.out += c.salidas; acc.biz += c.negocioOut; acc.pers += c.pers; acc.difAbs += Math.abs(c.dif);
+        acc.extIn += c.tercerosExternoIn; acc.extOut += c.tercerosExternoOut; acc.extNet += c.tercerosExternoNeto; acc.sammyNet += c.tercerosSammyNeto;
+        return acc;
+      }, { ing: 0, out: 0, biz: 0, pers: 0, difAbs: 0, extIn: 0, extOut: 0, extNet: 0, sammyNet: 0 });
+      const ratio = totals.ing > 0 ? Math.round((totals.out / totals.ing) * 100) : 0;
+
+      const invVal = Math.max(0, Number(state.inventoryEstimate ?? 1000000) || 0);
+      const invInput = document.getElementById("rep-inv-input");
+      if (invInput && document.activeElement !== invInput) invInput.value = invVal;
+      const rec = getActiveReceivables();
+      const capitalTotal = globalLatestCalc.real + invVal + rec.total;
+      document.getElementById("rep-capital-total").textContent = cop(capitalTotal);
+      document.getElementById("rep-cap-cash").textContent = cop(globalLatestCalc.real);
+      document.getElementById("rep-cap-receivables").textContent = cop(rec.total);
+      const extraBadges = rec.openRefs.map(([ref, net]) => `<span class="px-2.5 py-1 rounded-full bg-coal-950 border border-coal-800">${ref}: <strong class="${net < 0 ? "text-sky-400" : "text-amber-300"} tabular-nums">${net < 0 ? "Por cobrar " : "Por devolver "}${cop(Math.abs(net))}</strong></span>`).join("");
+      document.getElementById("rep-receivables-detail").innerHTML = `
+        <span class="px-2.5 py-1 rounded-full bg-coal-950 border border-coal-800">Silvio: <strong class="text-white tabular-nums">${cop(rec.silvioSaldo)}</strong></span>
+        <span class="px-2.5 py-1 rounded-full bg-coal-950 border border-coal-800">Marta: <strong class="text-white tabular-nums">${cop(rec.martaSaldo)}</strong></span>
+        <span class="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">Silvana: $0 (cerrado)</span>
+        ${extraBadges}
+      `;
+
+      document.getElementById("rep-terceros-net-badge").textContent = `Externo neto: ${totals.extNet >= 0 ? "+" : ""}${cop(totals.extNet)}`;
+      document.getElementById("rep-terceros-summary").innerHTML = `
+        <div class="bg-coal-950/80 border border-coal-800 rounded-xl p-3"><p class="text-[11px] text-[#b8aba0]">Entradas externas (pasamanos)</p><p class="text-sm font-black tabular-nums text-emerald-400 mt-0.5">${cop(totals.extIn)}</p></div>
+        <div class="bg-coal-950/80 border border-coal-800 rounded-xl p-3"><p class="text-[11px] text-[#b8aba0]">Salidas externas (pasamanos)</p><p class="text-sm font-black tabular-nums text-rose-400 mt-0.5">${cop(totals.extOut)}</p></div>
+        <div class="bg-coal-950/80 border border-coal-800 rounded-xl p-3"><p class="text-[11px] text-[#b8aba0]">Neto terceros en Sammy's</p><p class="text-sm font-black tabular-nums text-sky-300 mt-0.5">${totals.sammyNet >= 0 ? "+" : ""}${cop(totals.sammyNet)}</p></div>
+      `;
+
+      const periodLabel = [mo !== "all" ? MONTH_NAMES[mo] : null, yr !== "all" ? yr : null].filter(Boolean).join(" ") || "Histórico";
+      document.getElementById("rep-kpis").innerHTML = `<div class="bg-coal-900 border border-coal-700/70 rounded-2xl p-3"><p class="text-[11px] text-[#b8aba0]">Días (${periodLabel})</p><p class="text-lg font-black tabular-nums">${scopedAllAsc.length}</p></div><div class="bg-coal-900 border border-coal-700/70 rounded-2xl p-3"><p class="text-[11px] text-[#b8aba0]">Entradas corte</p><p class="text-lg font-black tabular-nums text-emerald-400">${cop(totals.ing)}</p></div><div class="bg-coal-900 border border-coal-700/70 rounded-2xl p-3"><p class="text-[11px] text-[#b8aba0]">Salidas op. (${ratio}%)</p><p class="text-lg font-black tabular-nums text-rose-400">${cop(totals.out)}</p></div><div class="bg-coal-900 border border-coal-700/70 rounded-2xl p-3"><p class="text-[11px] text-[#b8aba0]">Cierre corte</p><p class="text-lg font-black tabular-nums text-bbq-400">${cop(latestCalc.real)}</p></div>`;
+
+      const scopedNet = chartAsc.reduce((s, d) => { const c = calcDay(d); return s + (c.ing - c.salidas); }, 0);
+      const pill = document.getElementById("rep-net-pill");
+      pill.textContent = `Utilidad neta (incl. otros ingresos): ${scopedNet >= 0 ? "+" : ""}${cop(scopedNet)}`;
+      pill.className = `px-2.5 py-0.5 rounded-full text-xs font-extrabold tabular-nums ${scopedNet >= 0 ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30" : "bg-rose-500/15 text-rose-300 border border-rose-500/30"}`;
+      document.getElementById("rep-chart-sub").textContent = `${periodLabel} · ${chartAsc.length} días · Terceros excluidos`;
+      document.getElementById("rep-diff-summary").textContent = `Descuadre corte: ${cop(totals.difAbs)}`;
+
+      renderReportsChart(chartAsc);
+      renderCashLineChart(chartAsc);
+
+      const bizPct = totals.out > 0 ? Math.round((totals.biz / totals.out) * 100) : 0, persPct = totals.out > 0 ? Math.max(0, 100 - bizPct) : 0;
+      document.getElementById("rep-biz-personal").innerHTML = `<div class="space-y-1"><div class="flex justify-between"><span>Negocio (compras, nómina, otros)</span><strong class="tabular-nums text-bbq-400">${bizPct}% · ${cop(totals.biz)}</strong></div><div class="h-2 rounded-full bg-coal-950 overflow-hidden"><div class="h-full bg-bbq-500" style="width:${bizPct}%"></div></div></div><div class="space-y-1"><div class="flex justify-between"><span>Personales reales</span><strong class="tabular-nums text-sky-400">${persPct}% · ${cop(totals.pers)}</strong></div><div class="h-2 rounded-full bg-coal-950 overflow-hidden"><div class="h-full bg-sky-400" style="width:${persPct}%"></div></div></div>`;
+
+      const liqTotal = Math.max(1, latestCalc.efectivo + latestCalc.banco + latestCalc.boldNeto), efPct = Math.round((latestCalc.efectivo / liqTotal) * 100), baPct = Math.round((latestCalc.banco / liqTotal) * 100), boPct = Math.max(0, 100 - efPct - baPct), boldFee = Math.max(0, latestCalc.boldBruto - latestCalc.boldNeto);
+      document.getElementById("rep-liquidity").innerHTML = `<div class="h-2.5 w-full rounded-full bg-coal-950 overflow-hidden flex"><div class="bg-emerald-400" style="width:${efPct}%"></div><div class="bg-sky-400" style="width:${baPct}%"></div><div class="bg-amber-300" style="width:${boPct}%"></div></div><div class="flex justify-between text-[11px]"><span class="text-emerald-400">Efectivo ${efPct}% (${cop(latestCalc.efectivo)})</span><span class="text-sky-400">Banco ${baPct}% (${cop(latestCalc.banco)})</span></div><div class="flex justify-between text-[11px]"><span class="text-amber-300">Bold neto: ${cop(latestCalc.boldNeto)}</span><span class="text-[#b8aba0]">Desc. est.: ${cop(boldFee)}</span></div>`;
+
+      const medioTotals = { Efectivo: 0, Transferencia: 0, "Tarjeta de débito": 0, Bold: 0 };
+      scopedAllAsc.forEach(d => ["compras", "nomina", "otrosGastos", "personales"].forEach(b => (d[b] || []).forEach(mov => { if (mov.medio === "Mixto") { medioTotals.Efectivo += Number(mov.montoEfectivo) || 0; medioTotals.Transferencia += Number(mov.montoTransferencia) || 0; } else { const key = mov.medio || "Efectivo"; medioTotals[key] = (medioTotals[key] || 0) + (Number(mov.monto) || 0); } })));
+      document.getElementById("rep-medios").innerHTML = [["Efectivo", medioTotals.Efectivo, "text-emerald-400"], ["Transferencia", medioTotals.Transferencia, "text-sky-400"], ["Tarjeta de débito", medioTotals["Tarjeta de débito"], "text-purple-300"], ["Bold", medioTotals.Bold, "text-amber-300"]].map(([label, val, cls]) => `<div class="bg-coal-950/80 border border-coal-800 rounded-xl p-2.5"><p class="text-[11px] text-[#b8aba0]">${label}</p><p class="text-sm font-black tabular-nums ${cls} mt-0.5">${cop(val)}</p></div>`).join("");
+
+      const wdOrder = [1, 2, 3, 4, 5, 6, 0], wdNames = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"], wdAcc = Array.from({ length: 7 }, () => ({ n: 0, ing: 0, out: 0 }));
+      scopedAllAsc.forEach(d => { const c = calcDay(d), dow = parseIsoDate(d.id).getUTCDay(); wdAcc[dow].n++; wdAcc[dow].ing += c.ing; wdAcc[dow].out += c.salidas; });
+      document.getElementById("rep-weekday").innerHTML = wdOrder.map(dow => { const a = wdAcc[dow]; return `<div class="bg-coal-950/80 border border-coal-800 rounded-xl p-2 space-y-1"><p class="font-extrabold text-bbq-400">${wdNames[dow]} <span class="text-[10px] text-[#b8aba0]">(${a.n})</span></p><p class="text-[10px] text-emerald-400 tabular-nums">In ${cop(a.n ? Math.round(a.ing / a.n) : 0)}</p><p class="text-[10px] text-rose-400 tabular-nums">Out ${cop(a.n ? Math.round(a.out / a.n) : 0)}</p></div>`; }).join("");
+
+      const alerts = scopedAllDesc.map(d => ({ d, c: calcDay(d) })).filter(x => x.c.dif !== 0 || x.d.status !== "cerrado");
+      document.getElementById("rep-alerts-count").textContent = `${alerts.length} alertas`;
+      document.getElementById("rep-alerts").innerHTML = alerts.length ? alerts.slice(0, 8).map(({ d, c }) => `<div class="py-2 flex items-center justify-between gap-2"><span><strong>${d.fecha} ${d.id.slice(0, 4)}</strong> · ${d.status}</span><span class="font-extrabold tabular-nums ${c.dif !== 0 ? "text-amber-300" : "text-sky-300"}">${c.dif !== 0 ? `Dif ${c.dif >= 0 ? "+" : ""}${cop(c.dif)}` : "Abierto"}</span></div>`).join("") : `<p class="py-2 text-emerald-400 font-semibold">Todo conciliado y cerrado (Dif $0).</p>`;
+
+      const catMap = {}; let catTotal = 0;
+      scopedAllAsc.forEach(d => ["compras", "nomina", "otrosGastos", "personales"].forEach(b => (d[b] || []).forEach(mov => { const k = mov.cat || "General", amt = Number(mov.monto) || 0; catMap[k] = (catMap[k] || 0) + amt; catTotal += amt; })));
+      document.getElementById("rep-cat-total").textContent = cop(catTotal);
+      const catEntries = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+      document.getElementById("rep-cats").innerHTML = catEntries.length ? catEntries.map(([k, v]) => { const pct = catTotal > 0 ? Math.round((v / catTotal) * 100) : 0; return `<div class="space-y-1"><div class="flex items-center justify-between gap-2"><span class="font-semibold truncate">${k}</span><span class="tabular-nums text-[#b8aba0] shrink-0">${pct}% · <strong class="text-white">${cop(v)}</strong></span></div><div class="h-1.5 w-full rounded-full bg-coal-950 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-bbq-500 to-amber-400" style="width:${pct}%"></div></div></div>`; }).join("") : `<p class="text-[#b8aba0]">Sin gastos categorizados en este corte.</p>`;
+
+      document.getElementById("rep-days").innerHTML = scopedAllDesc.length
+        ? scopedAllDesc.map(d => { const c = calcDay(d), net = c.ing - c.salidas; return `<div class="py-2 flex items-center justify-between gap-2"><div class="min-w-0"><p class="font-bold truncate">${d.fecha} ${d.id.slice(0, 4)}</p><p class="text-[11px] text-[#b8aba0]">${d.status} · Utilidad neta (incl. otros ingresos) ${net >= 0 ? "+" : ""}${cop(net)}</p></div><strong class="tabular-nums shrink-0">${cop(c.real)}</strong></div>`; }).join("")
+        : `<p class="py-4 text-center text-[#b8aba0]">Sin días en este corte.</p>`;
+
+      lastRangeSummaryText = [
+        `Sammy's BBQ — Corte ${periodLabel} (${reportRange === "all" ? "Todo" : `Últimos ${chartAsc.length}d`})`,
+        `Entradas corte: ${cop(totals.ing)} · Salidas op.: ${cop(totals.out)} (${ratio}%)`,
+        `Negocio: ${cop(totals.biz)} · Personales: ${cop(totals.pers)}`,
+        `Terceros externo: In ${cop(totals.extIn)} · Out ${cop(totals.extOut)} · Neto Sammy's ${totals.sammyNet >= 0 ? "+" : ""}${cop(totals.sammyNet)}`,
+        `Capital operativo est.: ${cop(capitalTotal)} (Cierre ${cop(globalLatestCalc.real)} + Inv ${cop(invVal)} + Por cobrar ${cop(rec.total)})`,
+        `Último cierre corte (${latest?.fecha || "N/A"}): ${cop(latestCalc.real)}`
+      ].join("\n");
+    }
+
+    function copyRangeReport() { if (!lastRangeSummaryText) renderReports(); navigator.clipboard?.writeText(lastRangeSummaryText).then(() => showToast("Corte copiado")).catch(() => showToast("No se pudo copiar")); }
+    function renderCategoryChips(bucket, targetId) { const base = BASE_CATEGORIES[bucket] || [], custom = (state.customCategories && state.customCategories[bucket]) || []; document.getElementById(targetId).innerHTML = [...base.map(c => `<span class="px-2.5 py-1 rounded-xl text-[11px] bg-coal-950 border border-coal-700/70 text-[#b8aba0]">${c}</span>`), ...custom.map(c => `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] bg-bbq-500/15 border border-bbq-500/40 text-bbq-400 font-bold">${c}<button type="button" onclick="removeCustomCategory('${bucket}','${c.replace(/'/g, "\\'")}')" class="text-rose-300 ml-0.5">✕</button></span>`)].join(""); }
+    function renderSettings() { const custom = normalizeCustomCategories(state.customCategories); const years = getAvailableYears(); document.getElementById("storage-info").textContent = `Días: ${state.days.length} · Años: ${years.join(", ")} · Activo: ${state.currentId} · Categorías extra: ${custom.otrosGastos.length + custom.personales.length}`; renderCategoryChips("otrosGastos", "cfg-otros-list"); renderCategoryChips("personales", "cfg-pers-list"); }
+    function copyClosureSummary() { const d = getDay(), c = calcDay(d); navigator.clipboard?.writeText([`Sammy's BBQ — ${d.fecha} ${d.id.slice(0, 4)} (${d.dia})`, `Estado: ${d.status}`, `Saldo inicial: ${cop(d.saldoInicial)}`, `Entradas: ${cop(c.entradas)} · Salidas op.: ${cop(c.salidas)}`, `Efectivo: ${cop(c.efectivo)} · Banco: ${cop(c.banco)}`, `Cierre real: ${cop(c.real)} (Dif: ${cop(c.dif)})`].join("\n")).then(() => showToast("Cierre copiado")).catch(() => showToast("No se pudo copiar")); }
+    function exportJson() { const blob = new Blob([JSON.stringify({ currentId: state.currentId, days: state.days, customCategories: normalizeCustomCategories(state.customCategories), inventoryEstimate: state.inventoryEstimate }, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `bitacora-sammys-${state.currentId}.json`; a.click(); URL.revokeObjectURL(url); showToast("JSON exportado"); }
+    function importJson(ev) { const file = ev.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { const parsed = JSON.parse(reader.result); if (!Array.isArray(parsed.days) || !parsed.days.length) return showToast("JSON inválido"); state = { currentId: parsed.currentId || parsed.days[parsed.days.length - 1].id, days: normalizeDays(parsed.days), customCategories: normalizeCustomCategories(parsed.customCategories), inventoryEstimate: Number(parsed.inventoryEstimate ?? state.inventoryEstimate ?? 1000000) || 0 }; persist(); renderAll(); syncCategoryOptions(); toggleTercerosFields(); showToast("Respaldo importado"); } catch (e) { showToast("Error leyendo JSON"); } }; reader.readAsText(file); }
+    function restoreBaseDays() { state = { currentId: "2026-12-24", days: buildBaseDays(), customCategories: normalizeCustomCategories(state.customCategories), inventoryEstimate: state.inventoryEstimate ?? 1000000 }; persist(); renderAll(); syncCategoryOptions(); toggleTercerosFields(); showToast("Base 1–24 dic cargada"); }
+    function resetAllData() { localStorage.removeItem(STORAGE_KEY); LEGACY_KEYS.forEach(k => localStorage.removeItem(k)); state = { currentId: "2026-12-24", days: buildBaseDays(), customCategories: defaultCustomCategories(), inventoryEstimate: 1000000 }; persist(); renderAll(); syncCategoryOptions(); toggleTercerosFields(); showToast("Datos reiniciados"); }
+    function renderAll() { renderHeader(); renderDashboard(); renderRegistro(); renderGastos(); renderHistory(); renderReports(); renderSettings(); }
+
+    syncCategoryOptions();
+    toggleTercerosFields();
+    syncPeriodSelects("rep-year", "rep-month", true);
+    syncPeriodSelects("hist-year", "hist-month", false);
+    renderAll();
+  </script>
+</body>
+</html>
