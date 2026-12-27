@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bitácora Sammy's BBQ</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="logo.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="logo.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="logo.png" />
+  <meta name="theme-color" content="#f97316" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sammy's BBQ" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            coal: { 950: "#0b0908", 900: "#141110", 850: "#1d1917", 800: "#26211f", 700: "#38312e" },
+            bbq: { 500: "#f97316", 400: "#fb923c", 600: "#ea580c" }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background: #0b0908; color: #f5f0eb; font-family: system-ui, -apple-system, sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #38312e; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 bg-coal-950/95 backdrop-blur border-b border-coal-800">
+    <div class="max-w-4xl mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img src="logo.png" alt="Sammy's BBQ" onerror="this.style.display='none';document.getElementById('header-logo-fallback').classList.remove('hidden');" class="w-9 h-9 rounded-xl object-cover shrink-0 shadow border border-coal-700" />
+        <div id="header-logo-fallback" class="hidden w-9 h-9 rounded-xl bg-gradient-to-br from-bbq-500 to-amber-600 flex items-center justify-center text-coal-950 font-black shrink-0 shadow">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.5 2.2c.4 3.2-1.5 5.1-3.1 6.9-1.3 1.5-2.4 2.7-2.4 4.8 0 2.7 2.1 4.9 5 4.9s5-2.2 5-4.9c0-1.6-.7-2.9-1.7-4.1.2 1.4-.5 2.4-1.5 2.7.5-2.2-.3-4.3-2-6.1-.6-.6-1-1.3-.8-4.2z"/></svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm font-extrabold tracking-tight truncate">Sammy's BBQ</h1>
+          <p id="header-sub" class="text-[11px] text-[#b8aba0] truncate">Bitácora Operativa</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <select id="header-day-select" onchange="changeDay(this.value)" class="bg-coal-900 border border-coal-700 text-xs font-bold rounded-xl px-2.5 py-1.5 max-w-[165px] truncate"></select>
+        <button id="btn-next-day" type="button" onclick="createNextDay()" class="bg-bbq-500 hover:bg-bbq-400 active:scale-95 text-coal-950 font-extrabold text-xs px-3 py-1.5 rounded-xl transition whitespace-nowrap shadow">
+          + Siguiente día
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-3.5 pt-4 space-y-4">
+    <!-- ALERTA GLOBAL DE DIFERENCIA / 4x1000 -->
+    <div id="global-alert-banner" class="hidden rounded-2xl px-4 py-3 text-xs border"></div>
+
+    <!-- VISTA 1: INICIO -->
+    <section id="view-dashboard" class="space-y-4">
+      <div class="bg-gradient-to-br from-coal-900 via-coal-850 to-coal-900 border border-coal-700/80 rounded-3xl p-4 sm:p-5 shadow-xl">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-bbq-400 font-bold">Saldo final real contado</p>
+            <p id="dash-real" class="text-3xl sm:text-4xl font-black tabular-nums mt-0.5">$0</p>
+            <p id="dash-date-label" class="text-xs text-[#b8aba0] mt-1"></p>
+          </div>
+          <span id="dash-diff-badge" class="px-3 py-1 rounded-full text-xs font-extrabold tabular-nums"></span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 mt-4 pt-4 border-t border-coal-700/70">
+          <div>
+            <p class="text-[11px] text-[#b8aba0]">Efectivo</p>
+            <p id="dash-efec" class="text-sm sm:text-base font-extrabold tabular-nums text-emerald-400">$0</p>
+          </div>
+          <div>
+            <p class="text-[11px] text-[#b8aba0]">Banco</p>
+            <p id="dash-banco" class="text-sm sm:text-base font-extrabold tabular-nums text-sky-400">$0</p>
+          </div>
+          <div>
+            <p class="text-[11px] text-[#b8aba0]">Bold neto</p>
+            <p id="dash-bold-neto" class="text-sm sm:text-base font-extrabold tabular-nums text-amber-300">$0</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+        <div class="bg-coal-900 border border-coal-700/70 rounded-2xl p-3.5">
+          <p class="text-[11px] text-[#b8aba0]">Saldo inicial</p>
+          <p id="kpi-init" class="text-lg font-extrabold tabular-nums mt-1">$0</p>
+        </div>
+        <div class="bg-coal-900 border border-coal-700/70 rounded-2xl p-3.5">
+          <p class="text-[11px] text-[#b8aba0]">Entradas del día</p>
+          <p id="kpi-day-in" class="text-lg font-extrabold tabular-nums text-emerald-400 mt-1">$0</p>
+        </div>
+        <div class="bg-coal-900 border border-coal-700/70 rounded-2xl p-3.5">
+          <p class="text-[11px] text-[#b8aba0]">Entradas totales</p>
+          <p id="kpi-in" class="text-lg font-extrabold tabular-nums text-teal-300 mt-1">$0</p>
+        </div>
+        <div class="bg-coal-900 border border-coal-700/70 rounded-2xl p-3.5">
+          <p class="text-[11px] text-[#b8aba0]">Salidas operativas</p>
+          <p id="kpi-out" class="text-lg font-extrabold tabular-nums text-rose-400 mt-1">$0</p>
+        </div>
+        <div class="bg-coal-900 border border-coal-700/70 rounded-2xl p-3.5 col-span-2 sm:col-span-1">
+          <p class="text-[11px] text-[#b8aba0]">Saldo teórico</p>
+          <p id="kpi-theo" class="text-lg font-extrabold tabular-nums text-bbq-400 mt-1">$0</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+        <div class="bg-coal-900 border border-coal-700/70 rounded-2xl p-3">
+          <p class="text-[11px] text-[#b8aba0]">Utilidad antes de personales</p>
+          <p id="kpi-util-pre" class="text-sm font-black tabular-nums text-emerald-300 mt-0.5">$0</p>
+        </div>
+        <div class="bg-coal-900 border border-coal-700/70 rounded-2xl p-3">
+          <p class="text-[11px] text-[#b8aba0]">Utilidad neta (c/ vueltos)</p>
+          <p id="kpi-util-net" class="text-sm font-black tabular-nums text-bbq-400 mt-0.5">$0</p>
+        </div>
+        <div class="bg-coal-900 border border-coal-700/70 rounded-2xl p-3 col-span-2 sm:col-span-1">
+          <p class="text-[11px] text-[#b8aba0]">Propinas pendientes</p>
+          <p id="kpi-prop-pend" class="text-sm font-black tabular-nums text-sky-300 mt-0.5">$0</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button onclick="switchView('registro')" class="bg-bbq-500/15 border border-bbq-500/40 text-bbq-400 hover:bg-bbq-500/25 px-3.5 py-2 rounded-xl text-xs font-bold">Editar este día</button>
+        <button onclick="copyDaySummary()" class="bg-coal-900 border border-coal-700 hover:bg-coal-800 px-3.5 py-2 rounded-xl text-xs font-bold">Copiar resumen del día</button>
+        <button onclick="switchView('reportes')" class="bg-coal-900 border border-coal-700 hover:bg-coal-800 px-3.5 py-2 rounded-xl text-xs font-bold">Ver reportes</button>
+      </div>
+
+      <div class="bg-coal-900 border border-coal-700/70 rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-sm font-extrabold">Movimientos del día</h2>
+          <span id="dash-mov-count" class="text-xs text-[#b8aba0] tabular-nums">0</span>
+        </div>
+        <div id="dash-mov-list" class="divide-y divide-coal-800 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- VISTA 2: REGISTRO -->
+    <section id="view-registro" class="hidden space-y-4">
+      <div class="bg-coal-900 border border-coal-700/80 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold">Registro y Edición del Día</h2>
+            <p class="text-xs text-[#b8aba0]">Totales calculados desde líneas · Ediciones tras cierre quedan auditadas.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="copyDaySummary()" class="bg-coal-800 border border-coal-700 px-3 py-1.5 rounded-xl text-xs font-bold">Copiar resumen del día</button>
+            <button onclick="persist(); showToast('Guardado en este dispositivo');" class="bg-bbq-500 text-coal-950 px-3 py-1.5 rounded-xl text-xs font-extrabold">Guardar</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="block text-xs">
+            <span class="text-[#b8aba0]">Fecha (ID)</span>
+            <input id="f-id" type="date" onchange="changeDayId(this.value)" class="mt-1 w-full bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-sm tabular-nums" />
+          </label>
+          <label class="block text-xs">
+            <span class="text-[#b8aba0]">Etiqueta fecha</span>
+            <input id="f-fecha" type="text" oninput="updateDayField('fecha', this.value)" class="mt-1 w-full bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-sm" />
+          </label>
+          <label class="block text-xs">
+            <span class="text-[#b8aba0]">Día operación</span>
+            <input id="f-dia" type="text" oninput="updateDayField('dia', this.value)" class="mt-1 w-full bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-sm" />
+          </label>
+          <label class="block text-xs">
+            <span class="text-[#b8aba0]">Estado</span>
+            <select id="f-status" onchange="onStatusChange(this.value)" class="mt-1 w-full bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-sm">
+              <option value="abierto">Abierto</option>
+              <option value="incompleto">Incompleto</option>
+              <option value="cerrado">Cerrado</option>
+            </select>
+          </label>
+          <label class="block text-xs">
+            <span class="text-[#b8aba0]">Saldo inicial real</span>
+            <input id="f-saldoInicial" type="number" oninput="updateNumField('saldoInicial', this.value)" class="mt-1 w-full bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-sm tabular-nums" />
+          </label>
+          <label class="block text-xs">
+            <span class="text-[#b8aba0]">Efectivo físico</span>
+            <input id="f-efectivoCierre" type="number" oninput="updateNumField('efectivoCierre', this.value)" class="mt-1 w-full bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-sm tabular-nums" />
+          </label>
+          <label class="block text-xs">
+            <span class="text-[#b8aba0]">Cuenta bancaria</span>
+            <input id="f-bancoCierre" type="number" oninput="updateNumField('bancoCierre', this.value)" class="mt-1 w-full bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-sm tabular-nums" />
+          </label>
+          <div class="block text-xs space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[#b8aba0]">Bold pendiente bruto</span>
+              <label class="inline-flex items-center gap-1 text-[11px] text-amber-300 cursor-pointer">
+                <input id="f-boldLiquidado" type="checkbox" onchange="updateBoolField('boldLiquidado', this.checked)" class="rounded" />
+                Liquidado
+              </label>
+            </div>
+            <input id="f-boldPendienteBruto" type="number" oninput="updateNumField('boldPendienteBruto', this.value)" class="w-full bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-sm tabular-nums" />
+          </div>
+          <label class="block text-xs">
+            <span class="text-[#b8aba0]">Comisión Bold (%)</span>
+            <input id="f-boldPctDesc" type="number" step="0.01" oninput="updateNumField('boldPctDesc', this.value)" class="mt-1 w-full bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-sm tabular-nums" />
+          </label>
+          <label class="block text-xs">
+            <span class="text-[#b8aba0]">Ajuste (+/-)</span>
+            <input id="f-ajuste" type="number" oninput="updateNumField('ajuste', this.value)" class="mt-1 w-full bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-sm tabular-nums" />
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+          <label class="block text-xs sm:col-span-2">
+            <span class="text-[#b8aba0]">Motivo del ajuste (obligatorio si ajuste ≠ 0)</span>
+            <input id="f-ajusteMotivo" type="text" oninput="updateDayField('ajusteMotivo', this.value)" placeholder="Ej. Redondeo billete, diferencia sin soporte..." class="mt-1 w-full bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-sm" />
+          </label>
+          <button type="button" onclick="markUnidentifiedCashDiff()" class="bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-bold rounded-xl px-3 py-2 text-xs">
+            Efectivo sobrante/faltante por identificar
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-coal-950/70 border border-coal-800 rounded-xl px-3 py-2 text-xs">
+          <span class="text-[#b8aba0]">4x1000 estimado (0,4% débitos del día): <strong id="calc-4x1000-preview" class="text-bbq-400 tabular-nums">$0</strong></span>
+          <button type="button" onclick="estimateAndConfirm4x1000()" class="bg-coal-800 hover:bg-coal-700 border border-bbq-500/40 text-bbq-400 font-bold px-3 py-1 rounded-lg">
+            Calcular 4x1000 estimado
+          </button>
+        </div>
+
+        <label class="block text-xs">
+          <span class="text-[#b8aba0]">Notas finales</span>
+          <textarea id="f-notas" rows="2" oninput="updateDayField('notas', this.value)" class="mt-1 w-full bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-sm"></textarea>
+        </label>
+      </div>
+
+      <!-- BLOQUE PROPINAS (NO SUMA A VENTAS NI A GASTOS) -->
+      <div class="bg-coal-900 border border-sky-500/30 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-sky-300">Propinas del día (bloque independiente)</h3>
+            <p class="text-[11px] text-[#b8aba0]">Dinero de empleados que pasa por caja: no suma a ventas ni a gastos del negocio.</p>
+          </div>
+          <span id="prop-pend-badge" class="text-xs font-extrabold tabular-nums text-amber-300">Pendiente: $0</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+          <label class="block">
+            <span class="text-[#b8aba0]">Brutas recibidas</span>
+            <input id="p-brutas" type="number" min="0" oninput="updatePropField('brutas', this.value)" class="mt-1 w-full bg-coal-950 border border-coal-700 rounded-xl px-2.5 py-1.5 tabular-nums" />
+          </label>
+          <label class="block">
+            <span class="text-[#b8aba0]">Desc. datáfono</span>
+            <input id="p-descDatafono" type="number" min="0" oninput="updatePropField('descDatafono', this.value)" class="mt-1 w-full bg-coal-950 border border-coal-700 rounded-xl px-2.5 py-1.5 tabular-nums" />
+          </label>
+          <label class="block">
+            <span class="text-[#b8aba0]">Pagadas personal</span>
+            <input id="p-pagadas" type="number" min="0" oninput="updatePropField('pagadas', this.value)" class="mt-1 w-full bg-coal-950 border border-coal-700 rounded-xl px-2.5 py-1.5 tabular-nums" />
+          </label>
+          <div class="bg-coal-950/80 border border-coal-800 rounded-xl p-2 flex flex-col justify-center">
+            <span class="text-[10px] text-[#b8aba0]">Pendientes entregar</span>
+            <strong id="p-pendientes-calc" class="text-sm font-black tabular-nums text-emerald-400">$0</strong>
+          </div>
+        </div>
+      </div>
+
+      <form onsubmit="addMovement(event)" class="bg-coal-900 border border-coal-700/80 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-extrabold">Agregar movimiento</h3>
+          <div class="flex items-center gap-2">
+            <span id="m-direction-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold tabular-nums"></span>
+            <span class="text-[11px] text-[#b8aba0]">En Terceros, el tipo define el signo.</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5">
+          <select id="m-bucket" onchange="onBucketChange()" class="bg-coal-950 border border-coal-700 rounded-xl px-2.5 py-2 text-xs">
+            <option value="ingresos">Ingreso</option>
+            <option value="vueltos">Vuelto efectivo</option>
+            <option value="compras">Compra</option>
+            <option value="nomina">Nómina</option>
+            <option value="otrosGastos">Otro gasto</option>
+            <option value="personales">Personal</option>
+            <option value="terceros">Terceros</option>
+          </select>
+          <input id="m-desc" type="text" required placeholder="Concepto / detalle (ej. Venta mesa 4)" class="bg-coal-950 border border-coal-700 rounded-xl px-2.5 py-2 text-xs" />
+          <input id="m-monto" type="number" required min="0" step="1" oninput="calcVueltoPreview()" placeholder="Monto COP" class="bg-coal-950 border border-coal-700 rounded-xl px-2.5 py-2 text-xs tabular-nums" />
+          <select id="m-cat" onchange="updateDirectionBadge()" class="bg-coal-950 border border-coal-700 rounded-xl px-2.5 py-2 text-xs"></select>
+          <select id="m-medio" onchange="toggleMixtoFields()" class="bg-coal-950 border border-coal-700 rounded-xl px-2.5 py-2 text-xs">
+            <option value="Efectivo">Efectivo</option>
+            <option value="Transferencia">Transferencia</option>
+            <option value="Mixto">Mixto (Efec + Transf)</option>
+            <option value="Tarjeta de débito">Tarjeta de débito</option>
+            <option value="Bold">Bold</option>
+          </select>
+          <button type="submit" class="bg-bbq-500 hover:bg-bbq-400 text-coal-950 font-extrabold rounded-xl px-3 py-2 text-xs">Agregar</button>
+        </div>
+
+        <div id="m-vuelto-row" class="hidden grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 bg-coal-950/60 border border-amber-500/35 rounded-xl p-3">
+          <label class="block text-[11px]">
+            <span class="text-amber-300 font-bold">Pago en efectivo recibido (COP)</span>
+            <input id="m-vuelto-recibido" type="number" min="0" step="1" oninput="calcVueltoPreview()" placeholder="Ej. 100000" class="mt-1 w-full bg-coal-900 border border-coal-700 rounded-xl px-3 py-1.5 text-xs tabular-nums" />
+          </label>
+          <label class="block text-[11px]">
+            <span class="text-amber-300 font-bold">Canal del vuelto entregado</span>
+            <select id="m-vuelto-canal" class="mt-1 w-full bg-coal-900 border border-coal-700 rounded-xl px-3 py-1.5 text-xs">
+              <option value="Transferencia">Transferencia / Banco</option>
+              <option value="Efectivo">Efectivo (caja)</option>
+            </select>
+          </label>
+          <div class="flex flex-col justify-center bg-coal-900/80 border border-coal-800 rounded-xl px-3 py-1.5">
+            <span class="text-[10px] text-[#b8aba0]">Vuelto calculado (resta teórico y utilidad)</span>
+            <span id="m-vuelto-preview" class="text-xs font-extrabold tabular-nums text-emerald-400">$0</span>
+          </div>
+        </div>
+
+        <div id="m-terceros-row" class="hidden grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 bg-coal-950/60 border border-sky-500/30 rounded-xl p-3">
+          <label class="block text-[11px]">
+            <span class="text-sky-300 font-bold">Tipo de tercero</span>
+            <select id="m-tercero-tipo" class="mt-1 w-full bg-coal-900 border border-coal-700 rounded-xl px-3 py-1.5 text-xs">
+              <option value="pasamanos">Pasamanos (neto 0)</option>
+              <option value="prestamo_por_cobrar">Préstamo por cobrar</option>
+              <option value="reembolso">Reembolso</option>
+            </select>
+          </label>
+          <label class="block text-[11px]">
+            <span class="text-sky-300 font-bold">¿Tocó la operación de Sammy's?</span>
+            <select id="m-tercero-destino" class="mt-1 w-full bg-coal-900 border border-coal-700 rounded-xl px-3 py-1.5 text-xs">
+              <option value="externo">Pasamanos externo (no tocó Sammy's)</option>
+              <option value="sammy">Usado en Sammy's (entró/salió del local)</option>
+            </select>
+          </label>
+          <label class="block text-[11px]">
+            <span class="text-[#b8aba0] font-bold">Persona / Referencia</span>
+            <input id="m-tercero-ref" type="text" placeholder="Ej. Olga, Nequi, Silvio..." class="mt-1 w-full bg-coal-900 border border-coal-700 rounded-xl px-3 py-1.5 text-xs" />
+          </label>
+        </div>
+
+        <div id="m-mixto-row" class="hidden grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 bg-coal-950/60 border border-bbq-500/30 rounded-xl p-3">
+          <label class="block text-[11px]">
+            <span class="text-emerald-400 font-bold">Parte en Efectivo (COP)</span>
+            <input id="m-mixto-efec" type="number" min="0" step="1" oninput="syncMixtoTotal()" placeholder="0" class="mt-1 w-full bg-coal-900 border border-coal-700 rounded-xl px-3 py-1.5 text-xs tabular-nums" />
+          </label>
+          <label class="block text-[11px]">
+            <span class="text-sky-400 font-bold">Parte en Transferencia (COP)</span>
+            <input id="m-mixto-transf" type="number" min="0" step="1" oninput="syncMixtoTotal()" placeholder="0" class="mt-1 w-full bg-coal-900 border border-coal-700 rounded-xl px-3 py-1.5 text-xs tabular-nums" />
+          </label>
+        </div>
+
+        <div id="m-custom-cat-row" class="hidden flex flex-wrap items-center gap-2 pt-1">
+          <input id="m-new-cat" type="text" placeholder="Nueva categoría..." class="flex-1 min-w-[200px] bg-coal-950 border border-coal-700 rounded-xl px-3 py-1.5 text-xs" />
+          <button type="button" onclick="addCustomCategoryFromForm()" class="bg-coal-800 hover:bg-coal-700 border border-bbq-500/40 text-bbq-400 font-bold rounded-xl px-3 py-1.5 text-xs">+ Guardar categoría</button>
+        </div>
+      </form>
+
+      <div id="reg-buckets" class="space-y-3"></div>
+
+      <!-- HISTORIAL DE CAMBIOS TRAS CIERRE -->
+      <div class="bg-coal-900 border border-coal-700/70 rounded-2xl p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Historial de cambios tras cierre</h3>
+          <span id="audit-count" class="text-[11px] text-[#b8aba0] tabular-nums">0</span>
+        </div>
+        <div id="audit-list" class="divide-y divide-coal-800 text-[11px] text-[#b8aba0]"></div>
+      </div>
+    </section>
+
+    <!-- VISTA 3: GASTOS -->
+    <section id="view-gastos" class="hidden space-y-4">
+      <div class="bg-coal-900 border border-coal-700/80 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-extrabold">Gastos del Día</h2>
+          <div class="flex flex-wrap gap-1.5" id="gastos-chips"></div>
+        </div>
+        <div id="gastos-list" class="divide-y divide-coal-800 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- VISTA 4: HISTORIAL -->
+    <section id="view-historial" class="hidden space-y-4">
+      <div class="bg-coal-900 border border-coal-700/80 rounded-2xl p-4 grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+        <select id="hist-year" onchange="renderHistory()" class="bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-xs font-bold"></select>
+        <select id="hist-month" onchange="renderHistory()" class="bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-xs font-bold"></select>
+        <select id="hist-status" onchange="renderHistory()" class="bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-xs">
+          <option value="all">Todos los estados</option>
+          <option value="cerrado">Cerrados</option>
+          <option value="abierto">Abiertos</option>
+          <option value="incompleto">Incompletos</option>
+        </select>
+        <input id="hist-from" type="date" onchange="renderHistory()" class="bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-xs tabular-nums" />
+        <input id="hist-to" type="date" onchange="renderHistory()" class="bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-xs tabular-nums" />
+      </div>
+      <div id="hist-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- VISTA 5: REPORTES -->
+    <section id="view-reportes" class="hidden space-y-4">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="rep-kpis"></div>
+
+      <div class="bg-gradient-to-br from-coal-900 via-coal-850 to-coal-900 border border-bbq-500/40 rounded-3xl p-4 space-y-3 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-bbq-400 font-bold">Posición real (no solo flujo)</p>
+            <h2 class="text-base font-extrabold">Capital operativo estimado</h2>
+          </div>
+          <p id="rep-capital-total" class="text-2xl font-black tabular-nums text-emerald-400">$0</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <div class="bg-coal-950/70 border border-coal-800 rounded-2xl p-3">
+            <p class="text-[#b8aba0]">Último cierre real</p>
+            <p id="rep-cap-cash" class="text-sm font-extrabold tabular-nums mt-0.5">$0</p>
+          </div>
+          <label class="bg-coal-950/70 border border-coal-800 rounded-2xl p-3 block">
+            <span class="text-[#b8aba0]">Inventario en mano (COP)</span>
+            <input id="rep-inv-input" type="number" min="0" step="1000" oninput="updateInventoryEstimate(this.value)" class="mt-1 w-full bg-coal-900 border border-coal-700 rounded-xl px-2.5 py-1 text-sm font-extrabold tabular-nums text-bbq-400" />
+          </label>
+          <div class="bg-coal-950/70 border border-coal-800 rounded-2xl p-3">
+            <p class="text-[#b8aba0]">Por cobrar activos (terceros)</p>
+            <p id="rep-cap-receivables" class="text-sm font-extrabold tabular-nums text-sky-400 mt-0.5">$0</p>
+          </div>
+        </div>
+        <div id="rep-receivables-detail" class="flex flex-wrap gap-2 text-[11px] text-[#b8aba0]"></div>
+      </div>
+
+      <div class="bg-coal-900 border border-sky-500/30 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold text-sky-300">Terceros: Pasamanos / Préstamos / Reembolsos</h2>
+            <p class="text-[11px] text-[#b8aba0]">Entradas/salidas externas que pasan por caja o cuenta sin alterar el margen real del local</p>
+          </div>
+          <span id="rep-terceros-net-badge" class="text-xs font-extrabold tabular-nums text-sky-300">Neto: $0</span>
+        </div>
+        <div id="rep-terceros-summary" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs"></div>
+      </div>
+
+      <div class="bg-coal-900 border border-coal-700/80 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="rep-year" onchange="onReportPeriodChange()" class="bg-coal-950 border border-coal-700 rounded-xl px-3 py-1.5 text-xs font-bold"></select>
+          <select id="rep-month" onchange="renderReports()" class="bg-coal-950 border border-coal-700 rounded-xl px-3 py-1.5 text-xs font-bold"></select>
+          <div class="flex items-center gap-1">
+            <button data-range="7" onclick="setReportRange(7)" class="rep-range-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-coal-800 text-[#b8aba0]">7d</button>
+            <button data-range="14" onclick="setReportRange(14)" class="rep-range-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-coal-800 text-[#b8aba0]">14d</button>
+            <button data-range="all" onclick="setReportRange('all')" class="rep-range-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-bbq-500 text-coal-950">Todo</button>
+          </div>
+        </div>
+        <button type="button" onclick="copyRangeReport()" class="bg-coal-800 hover:bg-coal-700 border border-coal-700 px-3 py-1.5 rounded-xl text-xs font-bold">Copiar corte</button>
+      </div>
+
+      <div class="bg-gradient-to-br from-coal-900 via-coal-850 to-coal-900 border border-coal-700/80 rounded-3xl p-4 sm:p-5 space-y-3 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold">Flujo Diario: Entradas vs Salidas</h2>
+            <p id="rep-chart-sub" class="text-[11px] text-[#b8aba0]">Vueltos restan utilidad y caja · Devoluciones restan ventas</p>
+          </div>
+          <span id="rep-net-pill" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold tabular-nums"></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-4 text-[11px] text-[#b8aba0]">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>Ventas netas del día</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>Salidas operativas + vueltos</span>
+        </div>
+        <div id="rep-chart" class="w-full overflow-x-auto"></div>
+      </div>
+
+      <div class="bg-coal-900 border border-coal-700/80 rounded-3xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold">Caja Real vs. Saldo Teórico</h2>
+            <p class="text-[11px] text-[#b8aba0]">Detecta descuadres, mermas o movimientos no anotados</p>
+          </div>
+          <span id="rep-diff-summary" class="text-xs font-extrabold tabular-nums text-amber-300"></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-4 text-[11px] text-[#b8aba0]">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-bbq-400"></span>Real contado</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>Teórico</span>
+        </div>
+        <div id="rep-cash-chart" class="w-full overflow-x-auto"></div>
+      </div>
+
+      <!-- REPORTE MENSUAL DE CONCILIACIÓN -->
+      <div class="bg-coal-900 border border-coal-700/80 rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold">Conciliación Mensual por Día</h2>
+          <span class="text-[11px] text-[#b8aba0]">Teórico · Real · Diferencia · Estado</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs tabular-nums">
+            <thead>
+              <tr class="text-left text-[#b8aba0] border-b border-coal-800">
+                <th class="py-1.5 pr-2">Fecha</th>
+                <th class="py-1.5 px-2 text-right">Teórico</th>
+                <th class="py-1.5 px-2 text-right">Real</th>
+                <th class="py-1.5 px-2 text-right">Diferencia</th>
+                <th class="py-1.5 pl-2 text-right">Estado</th>
+              </tr>
+            </thead>
+            <tbody id="rep-month-table" class="divide-y divide-coal-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-coal-900 border border-coal-700/80 rounded-2xl p-4 space-y-3">
+          <h2 class="text-sm font-extrabold">Negocio vs. Gastos Personales</h2>
+          <div id="rep-biz-personal" class="space-y-2.5 text-xs"></div>
+        </div>
+        <div class="bg-coal-900 border border-coal-700/80 rounded-2xl p-4 space-y-3">
+          <h2 class="text-sm font-extrabold">Liquidez y Bold (Último cierre del corte)</h2>
+          <div id="rep-liquidity" class="space-y-2.5 text-xs"></div>
+        </div>
+      </div>
+
+      <div class="bg-coal-900 border border-coal-700/80 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold">Salidas Operativas por Medio de Pago</h2>
+          <span class="text-[11px] text-[#b8aba0]">Desglosa automático los pagos Mixtos</span>
+        </div>
+        <div id="rep-medios" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+      </div>
+
+      <div class="bg-coal-900 border border-coal-700/80 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold">Rendimiento por Día de la Semana</h2>
+          <span class="text-[11px] text-[#b8aba0]">Promedio entradas vs salidas</span>
+        </div>
+        <div id="rep-weekday" class="grid grid-cols-2 sm:grid-cols-7 gap-2 text-xs"></div>
+      </div>
+
+      <div class="bg-coal-900 border border-coal-700/80 rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold">Semáforo de Conciliación</h2>
+          <span id="rep-alerts-count" class="text-xs font-extrabold tabular-nums text-amber-300">0 alertas</span>
+        </div>
+        <div id="rep-alerts" class="divide-y divide-coal-800 text-xs"></div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-coal-900 border border-coal-700/80 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold">Gastos por Categoría (Corte)</h2>
+            <span id="rep-cat-total" class="text-xs font-extrabold text-rose-400 tabular-nums">$0</span>
+          </div>
+          <div id="rep-cats" class="space-y-2.5 text-xs"></div>
+        </div>
+        <div class="bg-coal-900 border border-coal-700/80 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-extrabold">Resumen Diario</h2>
+            <span class="text-[11px] text-[#b8aba0]">Utilidad neta y cierre</span>
+          </div>
+          <div id="rep-days" class="divide-y divide-coal-800 text-xs max-h-80 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 6: AJUSTES -->
+    <section id="view-ajustes" class="hidden space-y-4">
+      <div class="bg-coal-900 border border-coal-700/80 rounded-2xl p-4 space-y-3">
+        <h2 class="text-base font-extrabold">Respaldo y Ajustes</h2>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="exportJson()" class="bg-bbq-500 text-coal-950 font-extrabold px-4 py-2 rounded-xl text-xs">Exportar JSON</button>
+          <label class="bg-coal-800 border border-coal-700 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">
+            Importar JSON
+            <input type="file" accept="application/json,.json" onchange="importJson(event)" class="hidden" />
+          </label>
+          <button onclick="restoreBaseDays()" class="bg-coal-800 border border-coal-700 px-4 py-2 rounded-xl text-xs font-bold">Restaurar base 1–24 dic</button>
+          <button onclick="resetAllData()" class="bg-rose-500/15 border border-rose-500/40 text-rose-300 px-4 py-2 rounded-xl text-xs font-bold">Borrar todo</button>
+        </div>
+        <p id="storage-info" class="text-xs text-[#b8aba0]"></p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-coal-900 border border-coal-700/80 rounded-2xl p-4 space-y-3">
+          <h3 class="text-sm font-extrabold">Categorías · Otros gastos (negocio)</h3>
+          <div class="flex gap-2">
+            <input id="cfg-otros-input" type="text" placeholder="Nueva categoría..." class="flex-1 bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-xs" />
+            <button type="button" onclick="addConfigCategory('otrosGastos', 'cfg-otros-input')" class="bg-bbq-500 text-coal-950 font-extrabold px-3 py-2 rounded-xl text-xs">Agregar</button>
+          </div>
+          <div id="cfg-otros-list" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="bg-coal-900 border border-coal-700/80 rounded-2xl p-4 space-y-3">
+          <h3 class="text-sm font-extrabold">Categorías · Gastos personales</h3>
+          <div class="flex gap-2">
+            <input id="cfg-pers-input" type="text" placeholder="Nueva categoría..." class="flex-1 bg-coal-950 border border-coal-700 rounded-xl px-3 py-2 text-xs" />
+            <button type="button" onclick="addConfigCategory('personales', 'cfg-pers-input')" class="bg-bbq-500 text-coal-950 font-extrabold px-3 py-2 rounded-xl text-xs">Agregar</button>
+          </div>
+          <div id="cfg-pers-list" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM NAV -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-coal-950/95 backdrop-blur border-t border-coal-800">
+    <div class="max-w-4xl mx-auto grid grid-cols-6 text-[11px] font-bold">
+      <button data-nav="dashboard" onclick="switchView('dashboard')" class="py-2.5 flex flex-col items-center gap-0.5 text-bbq-400"><span>Inicio</span></button>
+      <button data-nav="registro" onclick="switchView('registro')" class="py-2.5 flex flex-col items-center gap-0.5 text-[#b8aba0]"><span>Registro</span></button>
+      <button data-nav="gastos" onclick="switchView('gastos')" class="py-2.5 flex flex-col items-center gap-0.5 text-[#b8aba0]"><span>Gastos</span></button>
+      <button data-nav="historial" onclick="switchView('historial')" class="py-2.5 flex flex-col items-center gap-0.5 text-[#b8aba0]"><span>Historial</span></button>
+      <button data-nav="reportes" onclick="switchView('reportes')" class="py-2.5 flex flex-col items-center gap-0.5 text-[#b8aba0]"><span>Reportes</span></button>
+      <button data-nav="ajustes" onclick="switchView('ajustes')" class="py-2.5 flex flex-col items-center gap-0.5 text-[#b8aba0]"><span>Ajustes</span></button>
+    </div>
+  </nav>
+
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-coal-800 border border-bbq-500/50 text-white text-xs font-bold px-4 py-2 rounded-full shadow-xl opacity-0 pointer-events-none transition-opacity"></div>
+
+  <script>
+    const STORAGE_KEY = "sammys_bbq_bitacora_v7_2";
+    const LEGACY_KEYS = ["sammys_bbq_bitacora_v7_1", "sammys_bbq_bitacora_v7", "sammys_bbq_bitacora_dic2026_v6", "sammys_bbq_bitacora_dic2026_v5", "sammys_bbq_bitacora_dic2026_v4", "sammys_bbq_bitacora_dic2026_v3", "sammys_bbq_bitacora_dic2026_v2", "sammys_bbq_bitacora_dic2026_v1", "sammys_bbq_bitacora_dec2026"];
+    const MONTH_NAMES = {
+      "01": "Enero", "02": "Febrero", "03": "Marzo", "04": "Abril",
+      "05": "Mayo", "06": "Junio", "07": "Julio", "08": "Agosto",
+      "09": "Septiembre", "10": "Octubre", "11": "Noviembre", "12": "Diciembre"
+    };
+
+    const BASE_CATEGORIES = {
+      ingresos: ["Ventas mostrador", "Bold liquidación", "Transferencia", "Otro ingreso", "Devolución venta"],
+      vueltos: ["Vuelto pago efectivo"],
+      compras: ["Carnes / BBQ", "Insumos / Salsas", "Empaques", "Bebidas", "Mercado"],
+      nomina: ["Nómina general / Equipo", "Cocina / Parrilla", "Caja / Atención", "Domicilios", "Apoyo evento"],
+      otrosGastos: [
+        "Servicios",
+        "Arriendo y administración",
+        "Marketing y redes",
+        "Transporte, parqueo y logística",
+        "Mantenimiento y dotación",
+        "Software, POS y comisiones",
+        "Vueltos y devoluciones",
+        "Trámites, legal y contabilidad"
+      ],
+      personales: [
+        "Hogar y familia",
+        "Salud y bienestar",
+        "Transporte personal",
+        "Retiros / ocio"
+      ],
+      terceros: ["Entrada", "Salida"]
+    };
+
+    const BUCKET_LABELS = {
+      ingresos: "Ingresos",
+      vueltos: "Vueltos efectivo",
+      compras: "Compras",
+      nomina: "Nómina",
+      otrosGastos: "Otros gastos",
+      personales: "Personales",
+      terceros: "Terceros"
+    };
+
+    const ALL_BUCKETS = ["ingresos", "vueltos", "compras", "nomina", "otrosGastos", "personales", "terceros"];
+
+    function resolveMovementSign(bucket, cat, monto) {
+      const abs = Math.abs(Number(monto) || 0);
+      if (bucket === "ingresos") return cat === "Devolución venta" ? -abs : abs;
+      if (bucket === "terceros") return cat === "Salida" ? -abs : abs;
+      if (bucket === "vueltos") return -abs;
+      return abs;
+    }
+
+    function isCashInflow(bucket, cat) {
+      if (bucket === "ingresos") return cat !== "Devolución venta";
+      if (bucket === "terceros") return cat !== "Salida";
+      return false;
+    }
+
+    const m = (id, desc, monto, cat, medio, ef, tr, destinoTercero, personaRef, tipoTercero) => {
+      const obj = { id, desc, monto, cat, medio: medio || "Efectivo" };
+      if (medio === "Mixto") { obj.montoEfectivo = ef || 0; obj.montoTransferencia = tr || 0; }
+      if (destinoTercero) obj.destinoTercero = destinoTercero;
+      if (personaRef) obj.personaRef = personaRef;
+      if (tipoTercero) obj.tipoTercero = tipoTercero;
+      return obj;
+    };
+
+    function buildBaseDays() {
+      return [
+        {
+          id: "2026-12-24", fecha: "24 de diciembre", dia: "Jueves", status: "cerrado",
+          saldoInicial: 2049739, efectivoCierre: 19900, bancoCierre: 877934,
+          boldPendienteBruto: 0, boldPctDesc: 14.86, boldLiquidado: true, ajuste: -2, ajusteMotivo: "Redondeo cierre",
+          notas: "Cerrado por festividad.",
+          propinas: { brutas: 0, descDatafono: 0, pagadas: 0 },
+          auditLog: [],
+          ingresos: [
+            m("d24-i1", "Bold recibido", 136228, "Bold liquidación", "Bold"),
+            m("d24-i2", "Abono interés ahorros", 3, "Otro ingreso", "Transferencia")
+          ],
+          vueltos: [],
+          compras: [m("d24-c1", "Calypso", 1026093, "Carnes / BBQ", "Tarjeta de débito")],
+          nomina: [],
+          otrosGastos: [m("d24-o1", "4x1000", 7801, "Trámites, legal y contabilidad", "Transferencia")],
+          personales: [],
+          terceros: []
+        }
+      ];
+    }
+
+    function defaultCustomCategories() { return { otrosGastos: [], personales: [] }; }
+
+    function normalizeCustomCategories(raw) {
+      const base = defaultCustomCategories();
+      if (!raw || typeof raw !== "object") return base;
+      ["otrosGastos", "personales"].forEach(k => {
+        if (Array.isArray(raw[k])) base[k] = [...new Set(raw[k].map(x => String(x || "").trim()).filter(Boolean))];
+      });
+      return base;
+    }
+
+    function normalizeDays(days) {
+      return (days || []).map(d => {
+        const copy = {
+          ...d,
+          ajusteMotivo: String(d.ajusteMotivo || ""),
+          boldLiquidado: Boolean(d.boldLiquidado),
+          propinas: {
+            brutas: Number(d.propinas?.brutas) || 0,
+            descDatafono: Number(d.propinas?.descDatafono) || 0,
+            pagadas: Number(d.propinas?.pagadas) || 0
+          },
+          auditLog: Array.isArray(d.auditLog) ? d.auditLog : []
+        };
+        ALL_BUCKETS.forEach(b => {
+          copy[b] = (Array.isArray(copy[b]) ? copy[b] : []).map(mov => {
+            const norm = {
+              ...mov,
+              medio: mov.medio || "Efectivo",
+              montoEfectivo: mov.medio === "Mixto" ? Number(mov.montoEfectivo) || 0 : undefined,
+              montoTransferencia: mov.medio === "Mixto" ? Number(mov.montoTransferencia) || 0 : undefined
+            };
+            if (b === "vueltos") {
+              norm.vueltoCanal = norm.vueltoCanal === "Efectivo" ? "Efectivo" : "Transferencia";
+              norm.pagoRecibido = Number(norm.pagoRecibido) || 0;
+              norm.monto = -Math.abs(Number(norm.monto) || 0);
+            }
+            if (b === "terceros") {
+              norm.destinoTercero = norm.destinoTercero === "externo" ? "externo" : "sammy";
+              norm.personaRef = String(norm.personaRef || "").trim();
+              norm.tipoTercero = ["pasamanos", "prestamo_por_cobrar", "reembolso"].includes(norm.tipoTercero) ? norm.tipoTercero : "pasamanos";
+              const esSalida = norm.cat === "Salida" || Number(norm.monto) < 0;
+              norm.cat = esSalida ? "Salida" : "Entrada";
+              if (norm.medio === "Mixto") {
+                norm.montoEfectivo = resolveMovementSign("terceros", norm.cat, norm.montoEfectivo);
+                norm.montoTransferencia = resolveMovementSign("terceros", norm.cat, norm.montoTransferencia);
+                norm.monto = norm.montoEfectivo + norm.montoTransferencia;
+              } else {
+                norm.monto = resolveMovementSign("terceros", norm.cat, norm.monto);
+              }
+            }
+            return norm;
+          });
+        });
+        return copy;
+      });
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.days) && parsed.days.length) {
+            return {
+              currentId: parsed.currentId || parsed.days[parsed.days.length - 1].id,
+              days: normalizeDays(parsed.days),
+              customCategories: normalizeCustomCategories(parsed.customCategories),
+              inventoryEstimate: Number(parsed.inventoryEstimate ?? 1000000) || 0
+            };
+          }
+        }
+      } catch (e) {}
+      return { currentId: "2026-12-24", days: buildBaseDays(), customCategories: defaultCustomCategories(), inventoryEstimate: 1000000 };
+    }
+
+    let state = loadState();
+    let activeExpenseFilter = "all";
+    let currentView = "dashboard";
+    let reportRange = "all";
+    let lastRangeSummaryText = "";
+
+    function getCategoriesForBucket(bucket) {
+      const base = BASE_CATEGORIES[bucket] || ["General"];
+      if (bucket === "otrosGastos" || bucket === "personales") {
+        const extra = (state.customCategories && state.customCategories[bucket]) || [];
+        return [...new Set([...base, ...extra])];
+      }
+      return base;
+    }
+
+    function persist() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.remove("opacity-0");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add("opacity-0"), 2100);
+    }
+
+    function cop(n) { return new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 }).format(Number(n) || 0); }
+
+    function formatMedioLabel(mov) {
+      if (mov.medio === "Mixto") {
+        return `Mixto (Efec ${cop(Math.abs(mov.montoEfectivo))} · Transf ${cop(Math.abs(mov.montoTransferencia))})`;
+      }
+      return mov.medio || "Sin medio";
+    }
+
+    function formatTerceroTipo(tipo) {
+      if (tipo === "prestamo_por_cobrar") return "Préstamo por cobrar";
+      if (tipo === "reembolso") return "Reembolso";
+      return "Pasamanos";
+    }
+
+    function formatTerceroMeta(mov) {
+      const dest = mov.destinoTercero === "externo" ? "Externo" : "Sammy's";
+      const tipo = formatTerceroTipo(mov.tipoTercero);
+      return mov.personaRef ? `${tipo} · ${dest} · ${mov.personaRef}` : `${tipo} · ${dest}`;
+    }
+
+    function formatVueltoMeta(mov) {
+      const canal = mov.vueltoCanal === "Efectivo" ? "Caja EF" : "Transf/Banco";
+      const rec = mov.pagoRecibido ? `Pago EF ${cop(mov.pagoRecibido)} · ` : "";
+      return `${rec}Vuelto ${canal}`;
+    }
+
+    function getDay(id = state.currentId) { return state.days.find(d => d.id === id) || state.days[state.days.length - 1]; }
+
+    function has4x1000Entry(d) {
+      return (d.otrosGastos || []).some(mov => /4\s*x\s*1\.?000|4xmil/i.test(mov.desc || ""));
+    }
+
+    function calc4x1000Estimated(d) {
+      let debitSum = 0;
+      ["compras", "nomina", "otrosGastos", "personales"].forEach(b => {
+        (d[b] || []).forEach(mov => {
+          if (/4\s*x\s*1\.?000|4xmil/i.test(mov.desc || "")) return;
+          if (mov.medio === "Mixto") debitSum += Math.abs(Number(mov.montoTransferencia) || 0);
+          else if (mov.medio === "Transferencia" || mov.medio === "Tarjeta de débito") debitSum += Math.abs(Number(mov.monto) || 0);
+        });
+      });
+      (d.vueltos || []).forEach(v => {
+        if (v.vueltoCanal !== "Efectivo") debitSum += Math.abs(Number(v.monto) || 0);
+      });
+      (d.terceros || []).forEach(t => {
+        if (Number(t.monto) < 0 && t.medio !== "Efectivo") debitSum += Math.abs(Number(t.monto) || 0);
+      });
+      return Math.round(debitSum * 0.004);
+    }
+
+    function calcDay(d) {
+      const sum = arr => (arr || []).reduce((acc, mov) => acc + (Number(mov.monto) || 0), 0);
+      const otrosSin4x = (d.otrosGastos || []).filter(mov => !/4\s*x\s*1\.?000|4xmil/i.test(mov.desc || ""));
+      const fourXTotal = (d.otrosGastos || []).filter(mov => /4\s*x\s*1\.?000|4xmil/i.test(mov.desc || "")).reduce((a, m) => a + Math.abs(Number(m.monto) || 0), 0);
+
+      const ventasDia = sum(d.ingresos);
+      const devoluciones = (d.ingresos || []).filter(mov => Number(mov.monto) < 0).reduce((acc, mov) => acc + Math.abs(Number(mov.monto) || 0), 0);
+      const compras = sum(d.compras), nomina = sum(d.nomina), otros = sum(d.otrosGastos), pers = sum(d.personales);
+      const vueltosList = d.vueltos || [];
+      const vueltosTransf = vueltosList.filter(v => v.vueltoCanal !== "Efectivo").reduce((a, v) => a + Math.abs(Number(v.monto) || 0), 0);
+      const vueltosEfec = vueltosList.filter(v => v.vueltoCanal === "Efectivo").reduce((a, v) => a + Math.abs(Number(v.monto) || 0), 0);
+      const vueltosTotal = vueltosTransf + vueltosEfec;
+
+      const tercerosList = d.terceros || [];
+      const tercerosNeto = sum(tercerosList);
+      const tercerosExternoIn = tercerosList.filter(t => t.destinoTercero === "externo" && Number(t.monto) > 0).reduce((a, t) => a + Number(t.monto), 0);
+      const tercerosExternoOut = tercerosList.filter(t => t.destinoTercero === "externo" && Number(t.monto) < 0).reduce((a, t) => a + Math.abs(Number(t.monto)), 0);
+      const tercerosExternoNeto = tercerosExternoIn - tercerosExternoOut;
+      const tercerosSammyNeto = tercerosNeto - tercerosExternoNeto;
+
+      const saldoInicial = Number(d.saldoInicial || 0);
+      const entradasTotales = saldoInicial + ventasDia;
+      const gastosNegocio = compras + nomina + otros + vueltosTotal;
+      const salidasOperativas = compras + nomina + otros + pers;
+      const utilAntesPersonales = ventasDia - gastosNegocio;
+      const utilNeta = utilAntesPersonales - pers;
+
+      const teorico = saldoInicial + ventasDia - salidasOperativas - vueltosTotal + tercerosNeto + Number(d.ajuste || 0);
+      const efectivo = Number(d.efectivoCierre || 0), banco = Number(d.bancoCierre || 0);
+      const hasSaldos = d.efectivoCierre !== "" && d.efectivoCierre !== null && d.efectivoCierre !== undefined && d.bancoCierre !== "" && d.bancoCierre !== null && d.bancoCierre !== undefined;
+      const real = efectivo + banco, dif = real - teorico;
+
+      const boldBruto = Number(d.boldPendienteBruto || 0), boldPct = Number(d.boldPctDesc ?? 14.86);
+      const boldNeto = d.boldLiquidado ? 0 : boldBruto * (1 - boldPct / 100);
+
+      const propBrutas = Number(d.propinas?.brutas || 0);
+      const propDesc = Number(d.propinas?.descDatafono || 0);
+      const propPagadas = Number(d.propinas?.pagadas || 0);
+      const propPendientes = Math.max(0, propBrutas - propDesc - propPagadas);
+
+      const missingMotivo = (Number(d.ajuste || 0) !== 0) && !String(d.ajusteMotivo || "").trim();
+      const missing4xBankCheck = fourXTotal > 0 && banco === 0;
+      const effectiveStatus = !hasSaldos ? "incompleto" : d.status;
+
+      return {
+        ing: ventasDia, ventasDia, devoluciones, compras, nomina, otros, otrosSin4xTotal: sum(otrosSin4x), fourXTotal, pers,
+        vueltosTransf, vueltosEfec, vueltosTotal, gastosNegocio, utilAntesPersonales, utilNeta,
+        tercerosNeto, tercerosExternoIn, tercerosExternoOut, tercerosExternoNeto, tercerosSammyNeto,
+        saldoInicial, entradas: entradasTotales, entradasTotales, salidas: salidasOperativas,
+        teorico, efectivo, banco, hasSaldos, real, dif,
+        boldBruto, boldNeto, propBrutas, propDesc, propPagadas, propPendientes,
+        missingMotivo, missing4xBankCheck, effectiveStatus
+      };
+    }
+
+    function appendAuditIfClosed(d, summary) {
+      if (d.status === "cerrado") {
+        d.auditLog = d.auditLog || [];
+        d.auditLog.unshift({ at: new Date().toLocaleString("es-CO"), summary });
+      }
+    }
+
+    function getActiveReceivables() {
+      const silvioBase = 200000, silvioDescuento = 59900;
+      const silvioAbonos = silvioDescuento + state.days.reduce((s, d) => s + (d.terceros || []).filter(t => /silvio/i.test(`${t.desc} ${t.personaRef || ""}`) && Number(t.monto) > 0).reduce((a, t) => a + Number(t.monto), 0), 0);
+      const silvioSaldo = Math.max(0, silvioBase - silvioAbonos);
+      const martaSaldo = Math.max(0, -state.days.reduce((s, d) => s + (d.terceros || []).filter(t => /marta/i.test(`${t.desc} ${t.personaRef || ""}`) && Number(t.monto) < 0).reduce((a, t) => a + Number(t.monto), 0), 0));
+      const byRef = {};
+      state.days.forEach(d => { (d.terceros || []).forEach(t => { const ref = String(t.personaRef || "").trim(); if (!ref || /^(silvio|marta)$/i.test(ref)) return; byRef[ref] = (byRef[ref] || 0) + (Number(t.monto) || 0); }); });
+      const openRefs = Object.entries(byRef).filter(([, net]) => Math.abs(net) >= 1000);
+      const extraReceivables = openRefs.filter(([, net]) => net < 0).reduce((a, [, net]) => a + Math.abs(net), 0);
+      return { silvioSaldo, martaSaldo, extraReceivables, openRefs, total: silvioSaldo + martaSaldo + extraReceivables };
+    }
+
+    function updateInventoryEstimate(val) { state.inventoryEstimate = Math.max(0, Number(val) || 0); persist(); renderReports(); }
+    function parseIsoDate(iso) { const [y, m, d] = String(iso || "2026-12-24").split("-").map(Number); return new Date(Date.UTC(y || 2026, (m || 12) - 1, d || 24)); }
+    function formatIsoDate(dt) { return dt.toISOString().slice(0, 10); }
+    function formatSpanishDate(iso) { const s = new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "long", timeZone: "UTC" }).format(parseIsoDate(iso)); return s.charAt(0).toUpperCase() + s.slice(1); }
+    function formatSpanishWeekday(iso) { const s = new Intl.DateTimeFormat("es-CO", { weekday: "long", timeZone: "UTC" }).format(parseIsoDate(iso)); return s.charAt(0).toUpperCase() + s.slice(1); }
+    function getAvailableYears() { return [...new Set(state.days.map(d => String(d.id || "").slice(0, 4)).filter(Boolean))].sort((a, b) => b.localeCompare(a)); }
+    function getAvailableMonthsForYear(year) { return [...new Set(state.days.filter(d => year === "all" || String(d.id || "").startsWith(`${year}-`)).map(d => String(d.id || "").slice(5, 7)).filter(m => MONTH_NAMES[m]))].sort((a, b) => a.localeCompare(b)); }
+
+    function syncPeriodSelects(yearSelId, monthSelId, defaultToLatest = false) {
+      const ySel = document.getElementById(yearSelId), mSel = document.getElementById(monthSelId);
+      if (!ySel || !mSel) return;
+      const years = getAvailableYears(), prevY = ySel.value;
+      const latestDay = [...state.days].sort((a, b) => b.id.localeCompare(a.id))[0];
+      const latestY = latestDay ? latestDay.id.slice(0, 4) : "2026", latestM = latestDay ? latestDay.id.slice(5, 7) : "12";
+      ySel.innerHTML = `<option value="all">Todos los años</option>` + years.map(y => `<option value="${y}">${y}</option>`).join("");
+      ySel.value = (prevY && (prevY === "all" || years.includes(prevY))) ? prevY : (defaultToLatest && years.includes(latestY) ? latestY : "all");
+      const months = getAvailableMonthsForYear(ySel.value), prevM = mSel.value;
+      mSel.innerHTML = `<option value="all">Todos los meses</option>` + months.map(mm => `<option value="${mm}">${MONTH_NAMES[mm]}</option>`).join("");
+      mSel.value = (prevM && (prevM === "all" || months.includes(prevM))) ? prevM : (defaultToLatest && ySel.value === latestY && months.includes(latestM) ? latestM : "all");
+    }
+
+    function filterDaysByPeriod(days, year, month) {
+      return days.filter(d => { const id = String(d.id || ""); if (year && year !== "all" && !id.startsWith(`${year}-`)) return false; if (month && month !== "all" && id.slice(5, 7) !== month) return false; return true; });
+    }
+
+    function onReportPeriodChange() { syncPeriodSelects("rep-year", "rep-month", false); renderReports(); }
+
+    function createNextDay() {
+      const sorted = [...state.days].sort((a, b) => a.id.localeCompare(b.id));
+      const baseDay = sorted[sorted.length - 1] || getDay("2026-12-24");
+      const nextDt = parseIsoDate(baseDay.id); nextDt.setUTCDate(nextDt.getUTCDate() + 1);
+      const nextId = formatIsoDate(nextDt);
+      const existing = state.days.find(d => d.id === nextId);
+      if (existing) { state.currentId = existing.id; persist(); renderAll(); switchView("registro"); showToast(`${existing.fecha} ya existía`); return; }
+      const c = calcDay(baseDay);
+      state.days.push({
+        id: nextId, fecha: formatSpanishDate(nextId), dia: formatSpanishWeekday(nextId), status: "abierto",
+        saldoInicial: c.real, efectivoCierre: c.efectivo, bancoCierre: c.banco,
+        boldPendienteBruto: 0, boldPctDesc: Number(baseDay.boldPctDesc ?? 14.86), boldLiquidado: false, ajuste: 0, ajusteMotivo: "",
+        notas: `Apertura ${formatSpanishDate(nextId)} heredando cierre real del ${baseDay.fecha}.`,
+        propinas: { brutas: 0, descDatafono: 0, pagadas: 0 }, auditLog: [],
+        ingresos: [], vueltos: [], compras: [], nomina: [], otrosGastos: [], personales: [], terceros: []
+      });
+      state.currentId = nextId; persist(); renderAll(); switchView("registro"); showToast(`Creado ${formatSpanishDate(nextId)}`);
+    }
+
+    function deleteDay(id) {
+      if (state.days.length <= 1) return showToast("Debe quedar al menos un día");
+      state.days = state.days.filter(d => d.id !== id);
+      if (state.currentId === id) state.currentId = [...state.days].sort((a, b) => b.id.localeCompare(a.id))[0].id;
+      persist(); renderAll(); showToast("Día eliminado");
+    }
+
+    function changeDay(id) { state.currentId = id; persist(); renderAll(); }
+    function changeDayId(newId) { if (!newId) return; const d = getDay(); if (state.days.some(x => x.id === newId && x !== d)) return showToast("Ya existe esa fecha"); d.id = newId; d.fecha = formatSpanishDate(newId); d.dia = formatSpanishWeekday(newId); state.currentId = newId; persist(); renderAll(); }
+    function onStatusChange(val) {
+      const d = getDay(), c = calcDay(d);
+      if (val === "cerrado" && !c.hasSaldos) {
+        d.status = "incompleto";
+        showToast("Marcado INCOMPLETO: falta efectivo o banco");
+      } else {
+        d.status = val;
+      }
+      persist(); renderAll();
+    }
+    function updateDayField(field, val) { const d = getDay(); appendAuditIfClosed(d, `${field} actualizado`); d[field] = val; persist(); renderHeader(); renderDashboard(); renderHistory(); renderAlertsBanner(); }
+    function updateNumField(field, val) { const d = getDay(); const prev = d[field]; d[field] = val === "" ? "" : (Number(val) || 0); appendAuditIfClosed(d, `${field}: ${prev} → ${d[field]}`); persist(); renderHeader(); renderDashboard(); renderHistory(); renderAlertsBanner(); renderRegistro(); }
+    function updateBoolField(field, val) { const d = getDay(); appendAuditIfClosed(d, `${field}: ${val}`); d[field] = Boolean(val); persist(); renderHeader(); renderDashboard(); }
+    function updatePropField(field, val) { const d = getDay(); d.propinas = d.propinas || { brutas: 0, descDatafono: 0, pagadas: 0 }; appendAuditIfClosed(d, `propinas.${field}: ${val}`); d.propinas[field] = Math.max(0, Number(val) || 0); persist(); renderDashboard(); renderRegistro(); }
+
+    function markUnidentifiedCashDiff() {
+      const d = getDay(), c = calcDay(d);
+      const suggested = c.dif !== 0 ? c.dif : 0;
+      d.ajuste = suggested;
+      d.ajusteMotivo = `Efectivo sobrante/faltante por identificar (${d.id})`;
+      appendAuditIfClosed(d, `Ajuste marcado por identificar: ${cop(suggested)}`);
+      persist(); renderAll(); showToast("Ajuste marcado por identificar");
+    }
+
+    function estimateAndConfirm4x1000() {
+      const d = getDay(), est = calc4x1000Estimated(d);
+      if (est <= 0) return showToast("No hay débitos estimables hoy");
+      if (!confirm(`Registrar 4x1000 estimado de ${cop(est)} en Otros gastos? (No modifica el banco automáticamente)`)) return;
+      d.otrosGastos = d.otrosGastos || [];
+      d.otrosGastos.push(m(`4x-${Date.now().toString(36)}`, "4x1000 estimado", est, "Trámites, legal y contabilidad", "Transferencia"));
+      appendAuditIfClosed(d, `Agregado 4x1000 estimado: ${cop(est)}`);
+      persist(); renderAll(); showToast(`4x1000 ${cop(est)} agregado`);
+    }
+
+    function onBucketChange() { syncCategoryOptions(); toggleTercerosFields(); toggleVueltoFields(); updateDirectionBadge(); }
+
+    function updateDirectionBadge() {
+      const badge = document.getElementById("m-direction-badge");
+      if (!badge) return;
+      const bucket = document.getElementById("m-bucket").value;
+      if (bucket === "vueltos") {
+        badge.textContent = "VUELTO (RESTA CAJA/UTILIDAD)";
+        badge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-extrabold tabular-nums bg-amber-500/15 text-amber-300 border border-amber-500/35";
+        return;
+      }
+      const cat = document.getElementById("m-cat").value;
+      const entra = isCashInflow(bucket, cat);
+      badge.textContent = entra ? "+ ENTRA A CAJA" : "- SALE DE CAJA";
+      badge.className = `px-2.5 py-0.5 rounded-full text-[11px] font-extrabold tabular-nums ${entra ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/35" : "bg-rose-500/15 text-rose-300 border border-rose-500/35"}`;
+    }
+
+    function toggleTercerosFields() {
+      const isTerceros = document.getElementById("m-bucket").value === "terceros";
+      document.getElementById("m-terceros-row").classList.toggle("hidden", !isTerceros);
+      document.getElementById("m-terceros-row").classList.toggle("grid", isTerceros);
+    }
+
+    function toggleVueltoFields() {
+      const isVuelto = document.getElementById("m-bucket").value === "vueltos";
+      document.getElementById("m-vuelto-row").classList.toggle("hidden", !isVuelto);
+      document.getElementById("m-vuelto-row").classList.toggle("grid", isVuelto);
+      if (isVuelto) calcVueltoPreview();
+    }
+
+    function calcVueltoPreview() {
+      const recibido = Number(document.getElementById("m-vuelto-recibido")?.value) || 0;
+      const vuelto = Number(document.getElementById("m-monto")?.value) || 0;
+      const el = document.getElementById("m-vuelto-preview");
+      if (!el) return;
+      el.textContent = vuelto > 0 ? `${cop(vuelto)}${recibido > 0 ? ` (de ${cop(recibido)})` : ""}` : "$0";
+    }
+
+    function toggleMixtoFields() {
+      const isMixto = document.getElementById("m-medio").value === "Mixto";
+      document.getElementById("m-mixto-row").classList.toggle("hidden", !isMixto);
+      if (isMixto) syncMixtoTotal();
+    }
+
+    function syncMixtoTotal() {
+      if (document.getElementById("m-medio").value !== "Mixto") return;
+      const ef = Number(document.getElementById("m-mixto-efec").value) || 0;
+      const tr = Number(document.getElementById("m-mixto-transf").value) || 0;
+      if (ef + tr > 0) document.getElementById("m-monto").value = ef + tr;
+    }
+
+    function syncCategoryOptions(selectedVal) {
+      const bucket = document.getElementById("m-bucket").value;
+      const sel = document.getElementById("m-cat");
+      const cats = getCategoriesForBucket(bucket);
+      sel.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join("");
+      if (selectedVal && cats.includes(selectedVal)) sel.value = selectedVal;
+      document.getElementById("m-custom-cat-row").classList.toggle("hidden", !(bucket === "otrosGastos" || bucket === "personales"));
+      updateDirectionBadge();
+    }
+
+    function addCustomCategory(bucket, rawName) {
+      if (bucket !== "otrosGastos" && bucket !== "personales") return null;
+      const clean = String(rawName || "").trim(); if (!clean) return null;
+      state.customCategories = normalizeCustomCategories(state.customCategories);
+      const existsBase = (BASE_CATEGORIES[bucket] || []).some(c => c.toLowerCase() === clean.toLowerCase());
+      const existingCustom = state.customCategories[bucket].find(c => c.toLowerCase() === clean.toLowerCase());
+      if (existingCustom) return existingCustom;
+      if (!existsBase) { state.customCategories[bucket].push(clean); persist(); }
+      return clean;
+    }
+
+    function addCustomCategoryFromForm() {
+      const bucket = document.getElementById("m-bucket").value, input = document.getElementById("m-new-cat");
+      const added = addCustomCategory(bucket, input.value);
+      if (!added) return showToast("Escribe un nombre de categoría");
+      input.value = ""; syncCategoryOptions(added); renderSettings(); showToast(`Categoría "${added}" lista`);
+    }
+
+    function addConfigCategory(bucket, inputId) {
+      const input = document.getElementById(inputId);
+      const added = addCustomCategory(bucket, input.value);
+      if (!added) return showToast("Escribe un nombre de categoría");
+      input.value = ""; syncCategoryOptions(); renderSettings(); showToast(`Categoría "${added}" guardada`);
+    }
+
+    function removeCustomCategory(bucket, name) {
+      state.customCategories = normalizeCustomCategories(state.customCategories);
+      state.customCategories[bucket] = state.customCategories[bucket].filter(c => c !== name);
+      persist(); syncCategoryOptions(); renderSettings(); showToast("Categoría personalizada eliminada");
+    }
+
+    function addMovement(ev) {
+      ev.preventDefault();
+      const d = getDay(), bucket = document.getElementById("m-bucket").value, desc = document.getElementById("m-desc").value.trim();
+      const medio = document.getElementById("m-medio")?.value || "Efectivo";
+      const pendingNewCat = document.getElementById("m-new-cat")?.value.trim();
+      let cat = document.getElementById("m-cat").value;
+      if ((bucket === "otrosGastos" || bucket === "personales") && pendingNewCat) { const saved = addCustomCategory(bucket, pendingNewCat); if (saved) cat = saved; }
+      if (!desc) return;
+
+      let monto = 0, montoEfectivo = 0, montoTransferencia = 0;
+      if (medio === "Mixto" && bucket !== "vueltos") {
+        montoEfectivo = resolveMovementSign(bucket, cat, document.getElementById("m-mixto-efec").value);
+        montoTransferencia = resolveMovementSign(bucket, cat, document.getElementById("m-mixto-transf").value);
+        monto = montoEfectivo + montoTransferencia;
+        if (monto === 0) return showToast("Ingresa el monto en efectivo y/o transferencia");
+      } else {
+        monto = resolveMovementSign(bucket, cat, document.getElementById("m-monto").value);
+        if (monto === 0) return;
+      }
+
+      const mov = { id: Date.now().toString(36), desc, monto, cat, medio: bucket === "vueltos" ? (document.getElementById("m-vuelto-canal")?.value || "Transferencia") : medio };
+      if (medio === "Mixto" && bucket !== "vueltos") { mov.montoEfectivo = montoEfectivo; mov.montoTransferencia = montoTransferencia; }
+      if (bucket === "vueltos") {
+        mov.vueltoCanal = document.getElementById("m-vuelto-canal")?.value === "Efectivo" ? "Efectivo" : "Transferencia";
+        mov.pagoRecibido = Math.abs(Number(document.getElementById("m-vuelto-recibido")?.value) || 0);
+      }
+      if (bucket === "terceros") {
+        mov.destinoTercero = document.getElementById("m-tercero-destino")?.value === "sammy" ? "sammy" : "externo";
+        mov.personaRef = String(document.getElementById("m-tercero-ref")?.value || "").trim();
+        mov.tipoTercero = document.getElementById("m-tercero-tipo")?.value || "pasamanos";
+      }
+      d[bucket] = d[bucket] || []; d[bucket].push(mov);
+      appendAuditIfClosed(d, `+ ${BUCKET_LABELS[bucket]}: ${desc} (${cop(Math.abs(monto))})`);
+      document.getElementById("m-desc").value = ""; document.getElementById("m-monto").value = "";
+      document.getElementById("m-mixto-efec").value = ""; document.getElementById("m-mixto-transf").value = "";
+      if (document.getElementById("m-vuelto-recibido")) document.getElementById("m-vuelto-recibido").value = "";
+      if (document.getElementById("m-tercero-ref")) document.getElementById("m-tercero-ref").value = "";
+      if (document.getElementById("m-new-cat")) document.getElementById("m-new-cat").value = "";
+      persist(); renderAll(); syncCategoryOptions(cat); toggleTercerosFields(); toggleVueltoFields(); showToast(bucket === "vueltos" ? "Vuelto registrado" : (monto >= 0 ? "Entrada registrada" : "Salida registrada"));
+    }
+
+    function deleteMovement(bucket, id) {
+      const d = getDay();
+      const target = (d[bucket] || []).find(mov => mov.id === id);
+      d[bucket] = (d[bucket] || []).filter(mov => mov.id !== id);
+      if (target) appendAuditIfClosed(d, `- ${BUCKET_LABELS[bucket]}: ${target.desc}`);
+      persist(); renderAll(); showToast("Movimiento eliminado");
+    }
+
+    function switchView(view) {
+      currentView = view;
+      const map = { dashboard: "view-dashboard", registro: "view-registro", gastos: "view-gastos", historial: "view-historial", reportes: "view-reportes", ajustes: "view-ajustes" };
+      Object.values(map).forEach(id => document.getElementById(id).classList.add("hidden"));
+      document.getElementById(map[view]).classList.remove("hidden");
+      document.querySelectorAll("nav [data-nav]").forEach(btn => { btn.className = `py-2.5 flex flex-col items-center gap-0.5 ${btn.dataset.nav === view ? "text-bbq-400" : "text-[#b8aba0]"}`; });
+      if (view === "historial") renderHistory();
+      if (view === "reportes") renderReports();
+      if (view === "ajustes") renderSettings();
+    }
+
+    function setReportRange(range) {
+      reportRange = range;
+      document.querySelectorAll(".rep-range-btn").forEach(btn => { btn.className = `rep-range-btn px-2.5 py-1 rounded-xl text-xs font-bold ${String(btn.dataset.range) === String(range) ? "bg-bbq-500 text-coal-950" : "bg-coal-800 text-[#b8aba0]"}`; });
+      renderReports();
+    }
+
+    function renderAlertsBanner() {
+      const d = getDay(), c = calcDay(d), el = document.getElementById("global-alert-banner");
+      if (!el) return;
+      const msgs = [];
+      if (c.dif !== 0) msgs.push(`Diferencia ${c.dif >= 0 ? "+" : ""}${cop(c.dif)}${d.ajusteMotivo ? ` · Motivo: ${d.ajusteMotivo}` : " · Sin motivo registrado"}`);
+      if (c.missingMotivo) msgs.push("Ajuste distinto de cero sin motivo obligatorio.");
+      if (c.missing4xBankCheck) msgs.push("El 4x1000 se registró pero el saldo del banco no se ha actualizado.");
+      if (!c.hasSaldos) msgs.push("Día incompleto: faltan efectivo físico o saldo bancario.");
+      if (!msgs.length) { el.classList.add("hidden"); return; }
+      el.classList.remove("hidden");
+      el.className = "rounded-2xl px-4 py-3 text-xs border bg-amber-500/10 border-amber-500/40 text-amber-200 font-semibold";
+      el.textContent = `Alerta ${d.fecha}: ${msgs.join(" | ")}`;
+    }
+
+    function renderHeader() {
+      const d = getDay(), c = calcDay(d), sorted = [...state.days].sort((a, b) => b.id.localeCompare(a.id));
+      const yr = String(d.id || "").slice(0, 4);
+      document.getElementById("header-sub").textContent = `${d.dia} · ${yr} · ${c.effectiveStatus.toUpperCase()}`;
+      document.getElementById("header-day-select").innerHTML = sorted.map(x => `<option value="${x.id}" ${x.id === d.id ? "selected" : ""}>${x.fecha} (${x.id.slice(0, 4)})</option>`).join("");
+    }
+
+    function renderDashboard() {
+      const d = getDay(), c = calcDay(d);
+      document.getElementById("dash-real").textContent = cop(c.real);
+      document.getElementById("dash-date-label").textContent = `${d.fecha} de ${d.id.slice(0, 4)} (${d.dia}) · ${c.effectiveStatus}`;
+      const badge = document.getElementById("dash-diff-badge");
+      badge.textContent = `Dif: ${c.dif >= 0 ? "+" : ""}${cop(c.dif)}`;
+      badge.className = `px-3 py-1 rounded-full text-xs font-extrabold tabular-nums ${c.dif === 0 ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/40" : "bg-amber-500/15 text-amber-300 border border-amber-500/40"}`;
+      document.getElementById("dash-efec").textContent = cop(c.efectivo);
+      document.getElementById("dash-banco").textContent = cop(c.banco);
+      document.getElementById("dash-bold-neto").textContent = cop(c.boldNeto);
+      document.getElementById("kpi-init").textContent = cop(c.saldoInicial);
+      document.getElementById("kpi-day-in").textContent = cop(c.ventasDia);
+      document.getElementById("kpi-in").textContent = cop(c.entradasTotales);
+      document.getElementById("kpi-out").textContent = cop(c.salidas);
+      document.getElementById("kpi-theo").textContent = cop(c.teorico);
+      document.getElementById("kpi-util-pre").textContent = cop(c.utilAntesPersonales);
+      document.getElementById("kpi-util-net").textContent = cop(c.utilNeta);
+      document.getElementById("kpi-prop-pend").textContent = cop(c.propPendientes);
+
+      const allMovs = Object.keys(BUCKET_LABELS).flatMap(b => (d[b] || []).map(mov => ({ ...mov, bucket: b })));
+      document.getElementById("dash-mov-count").textContent = allMovs.length;
+      document.getElementById("dash-mov-list").innerHTML = allMovs.length
+        ? allMovs.map(mov => {
+            const extra = mov.bucket === "terceros" ? ` · [${formatTerceroMeta(mov)}]` : (mov.bucket === "vueltos" ? ` · [${formatVueltoMeta(mov)}]` : "");
+            const amtColor = mov.bucket === "vueltos" ? "text-amber-300" : (mov.bucket === "terceros" ? (mov.monto >= 0 ? "text-emerald-400" : "text-rose-400") : (mov.bucket === "ingresos" && mov.monto >= 0 ? "text-emerald-400" : "text-bbq-400"));
+            return `<div class="py-2 flex items-center justify-between gap-2"><div class="min-w-0"><p class="font-bold truncate">${mov.desc}</p><p class="text-[11px] text-[#b8aba0]">${BUCKET_LABELS[mov.bucket]} · ${mov.cat || "General"} · ${formatMedioLabel(mov)}${extra}</p></div><span class="font-extrabold tabular-nums ${amtColor}">${mov.monto < 0 ? "-" : ""}${cop(Math.abs(mov.monto))}</span></div>`;
+          }).join("")
+        : `<p class="py-4 text-center text-[#b8aba0]">Sin movimientos registrados en este día.</p>`;
+    }
+
+    function renderRegistro() {
+      const d = getDay(), c = calcDay(d);
+      ["id", "fecha", "dia", "saldoInicial", "efectivoCierre", "bancoCierre", "boldPendienteBruto", "boldPctDesc", "ajuste", "ajusteMotivo", "notas"].forEach(k => { const el = document.getElementById(`f-${k}`); if (el && document.activeElement !== el) el.value = d[k] ?? ""; });
+      const stSel = document.getElementById("f-status");
+      if (stSel) stSel.value = c.effectiveStatus;
+      const bChk = document.getElementById("f-boldLiquidado");
+      if (bChk) bChk.checked = Boolean(d.boldLiquidado);
+
+      const est4x = calc4x1000Estimated(d);
+      const estEl = document.getElementById("calc-4x1000-preview");
+      if (estEl) estEl.textContent = cop(est4x);
+
+      const pBr = document.getElementById("p-brutas"), pDe = document.getElementById("p-descDatafono"), pPa = document.getElementById("p-pagadas");
+      if (pBr && document.activeElement !== pBr) pBr.value = c.propBrutas;
+      if (pDe && document.activeElement !== pDe) pDe.value = c.propDesc;
+      if (pPa && document.activeElement !== pPa) pPa.value = c.propPagadas;
+      document.getElementById("p-pendientes-calc").textContent = cop(c.propPendientes);
+      document.getElementById("prop-pend-badge").textContent = `Pendiente: ${cop(c.propPendientes)}`;
+
+      document.getElementById("reg-buckets").innerHTML = Object.keys(BUCKET_LABELS).map(bucket => {
+        const list = d[bucket] || [], total = list.reduce((s, mov) => s + (Number(mov.monto) || 0), 0);
+        return `<div class="bg-coal-900 border border-coal-700/70 rounded-2xl p-3.5 space-y-2"><div class="flex items-center justify-between"><h3 class="text-xs font-extrabold uppercase tracking-wider text-bbq-400">${BUCKET_LABELS[bucket]}</h3><span class="text-xs font-extrabold tabular-nums">${total < 0 ? "-" : ""}${cop(Math.abs(total))}</span></div>${list.length ? list.map(mov => { const extra = bucket === "terceros" ? ` · <span class="text-sky-300">${formatTerceroMeta(mov)}</span>` : (bucket === "vueltos" ? ` · <span class="text-amber-300">${formatVueltoMeta(mov)}</span>` : ""); return `<div class="flex items-center justify-between gap-2 text-xs bg-coal-950/70 rounded-xl px-3 py-2"><div class="min-w-0"><p class="font-bold truncate">${mov.desc}</p><p class="text-[11px] text-[#b8aba0]">${mov.cat || "General"} · ${formatMedioLabel(mov)}${extra}</p></div><div class="flex items-center gap-2 shrink-0"><span class="font-extrabold tabular-nums ${bucket === "vueltos" ? "text-amber-300" : (bucket === "terceros" ? (mov.monto >= 0 ? "text-emerald-400" : "text-rose-400") : "")}">${mov.monto < 0 ? "-" : ""}${cop(Math.abs(mov.monto))}</span><button onclick="deleteMovement('${bucket}','${mov.id}')" class="text-rose-300 font-bold px-1.5">✕</button></div></div>`; }).join("") : `<p class="text-[11px] text-[#b8aba0]">Vacío</p>`}</div>`;
+      }).join("");
+
+      const logs = d.auditLog || [];
+      document.getElementById("audit-count").textContent = logs.length;
+      document.getElementById("audit-list").innerHTML = logs.length
+        ? logs.slice(0, 12).map(l => `<div class="py-1.5 flex justify-between gap-2"><span>${l.summary}</span><span class="shrink-0 text-[10px]">${l.at}</span></div>`).join("")
+        : `<p class="py-1.5">Sin cambios registrados después del cierre.</p>`;
+    }
+
+    function renderGastos() {
+      const d = getDay(), buckets = ["compras", "nomina", "otrosGastos", "personales", "vueltos", "terceros"];
+      document.getElementById("gastos-chips").innerHTML = ["all", ...buckets].map(b => `<button onclick="activeExpenseFilter='${b}';renderGastos();" class="px-2.5 py-1 rounded-xl text-xs font-bold ${activeExpenseFilter === b ? "bg-bbq-500 text-coal-950" : "bg-coal-800 text-[#b8aba0]"}">${b === "all" ? "Todos" : BUCKET_LABELS[b]}</button>`).join("");
+      const rows = (activeExpenseFilter === "all" ? buckets : [activeExpenseFilter]).flatMap(b => (d[b] || []).map(mov => ({ ...mov, bucket: b })));
+      document.getElementById("gastos-list").innerHTML = rows.length ? rows.map(mov => { const extra = mov.bucket === "terceros" ? ` · [${formatTerceroMeta(mov)}]` : (mov.bucket === "vueltos" ? ` · [${formatVueltoMeta(mov)}]` : ""); const amtColor = mov.bucket === "vueltos" ? "text-amber-300" : (mov.bucket === "terceros" ? (mov.monto >= 0 ? "text-emerald-400" : "text-rose-400") : "text-rose-400"); return `<div class="py-2.5 flex items-center justify-between gap-2"><div><p class="font-bold">${mov.desc}</p><p class="text-[11px] text-[#b8aba0]">${BUCKET_LABELS[mov.bucket]} · ${mov.cat || "General"} · ${formatMedioLabel(mov)}${extra}</p></div><span class="font-extrabold tabular-nums ${amtColor}">${mov.monto < 0 ? "-" : ""}${cop(Math.abs(mov.monto))}</span></div>`; }).join("") : `<p class="py-6 text-center text-[#b8aba0]">No hay movimientos para este filtro.</p>`;
+    }
+
+    function renderHistory() {
+      syncPeriodSelects("hist-year", "hist-month", false);
+      const yr = document.getElementById("hist-year").value, mo = document.getElementById("hist-month").value;
+      const st = document.getElementById("hist-status").value, from = document.getElementById("hist-from").value, to = document.getElementById("hist-to").value;
+      const rows = filterDaysByPeriod([...state.days].sort((a, b) => b.id.localeCompare(a.id)), yr, mo)
+        .filter(d => { const c = calcDay(d); return (st === "all" || c.effectiveStatus === st) && (!from || d.id >= from) && (!to || d.id <= to); });
+      document.getElementById("hist-list").innerHTML = rows.length
+        ? rows.map(d => { const c = calcDay(d); return `<div class="bg-coal-900 border border-coal-700/80 rounded-2xl p-3.5 flex items-center justify-between gap-3"><div class="min-w-0"><p class="text-sm font-extrabold truncate">${d.fecha} ${d.id.slice(0, 4)} <span class="text-[11px] font-semibold text-[#b8aba0]">· ${d.dia} · ${c.effectiveStatus}</span></p><p class="text-[11px] text-[#b8aba0] tabular-nums">Ventas: ${cop(c.ventasDia)} · Out op: ${cop(c.salidas)} · Vueltos: ${cop(c.vueltosTotal)} · Real: <strong class="text-white">${cop(c.real)}</strong></p></div><div class="flex items-center gap-1.5 shrink-0"><button onclick="state.currentId='${d.id}';persist();renderAll();switchView('registro');" class="bg-bbq-500/15 border border-bbq-500/40 text-bbq-400 px-3 py-1.5 rounded-xl text-xs font-bold">Editar día</button><button onclick="deleteDay('${d.id}')" class="bg-rose-500/15 border border-rose-500/40 text-rose-300 px-2.5 py-1.5 rounded-xl text-xs font-bold">✕</button></div></div>`; }).join("")
+        : `<div class="bg-coal-900 border border-coal-700/80 rounded-2xl p-6 text-center text-xs text-[#b8aba0]">No hay días en ese año, mes o filtro.</div>`;
+    }
+
+    function renderReportsChart(daysAsc) {
+      const container = document.getElementById("rep-chart");
+      if (!daysAsc.length) { container.innerHTML = `<p class="text-xs text-[#b8aba0] py-6 text-center">Sin datos para graficar.</p>`; return; }
+      const items = daysAsc.map(d => { const c = calcDay(d); return { label: String(d.id || "").split("-")[2] || d.fecha, fecha: `${d.fecha} ${d.id.slice(0, 4)}`, ing: Math.max(0, c.ventasDia), out: c.salidas + c.vueltosTotal, net: c.utilNeta }; });
+      const maxVal = Math.max(1, ...items.flatMap(x => [x.ing, x.out]));
+      const barGroupW = 34, gap = 8, padL = 8, padR = 8, padT = 14, chartH = 128, labelH = 22;
+      const width = Math.max(320, padL + padR + items.length * (barGroupW + gap) - gap), height = padT + chartH + labelH;
+      const barsSvg = items.map((it, idx) => { const x = padL + idx * (barGroupW + gap), ingH = Math.round((it.ing / maxVal) * chartH), outH = Math.round((it.out / maxVal) * chartH), bw = 14; return `<g><title>${it.fecha}: Ventas ${cop(it.ing)} · Salidas+vueltos ${cop(it.out)} · Utilidad neta ${cop(it.net)}</title><rect x="${x}" y="${padT + chartH - ingH}" width="${bw}" height="${ingH}" rx="4" fill="#34d399" opacity="0.92" /><rect x="${x + bw + 4}" y="${padT + chartH - outH}" width="${bw}" height="${outH}" rx="4" fill="#fb7185" opacity="0.9" /><text x="${x + barGroupW / 2}" y="${height - 6}" text-anchor="middle" fill="#b8aba0" font-size="10">${it.label}</text></g>`; }).join("");
+      container.innerHTML = `<svg viewBox="0 0 ${width} ${height}" class="w-full min-w-[340px] h-44 select-none"><line x1="${padL}" y1="${padT + chartH}" x2="${width - padR}" y2="${padT + chartH}" stroke="#38312e" /><line x1="${padL}" y1="${padT + chartH * 0.5}" x2="${width - padR}" y2="${padT + chartH * 0.5}" stroke="#26211f" stroke-dasharray="3 3" />${barsSvg}</svg>`;
+    }
+
+    function renderCashLineChart(daysAsc) {
+      const container = document.getElementById("rep-cash-chart");
+      if (!daysAsc.length) { container.innerHTML = `<p class="text-xs text-[#b8aba0] py-6 text-center">Sin datos para graficar.</p>`; return; }
+      const pts = daysAsc.map(d => { const c = calcDay(d); return { label: String(d.id || "").split("-")[2] || d.fecha, fecha: `${d.fecha} ${d.id.slice(0, 4)}`, real: c.real, theo: c.teorico, dif: c.dif }; });
+      const vals = pts.flatMap(p => [p.real, p.theo]), minV = Math.min(...vals), maxV = Math.max(...vals), span = Math.max(1, maxV - minV);
+      const padX = 14, padY = 16, w = Math.max(320, pts.length * 36), h = 144, plotH = h - padY * 2 - 18;
+      const xAt = i => padX + (pts.length === 1 ? w / 2 : (i / (pts.length - 1)) * (w - padX * 2));
+      const yAt = v => padY + plotH - ((v - minV) / span) * plotH;
+      const realPath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${xAt(i)},${yAt(p.real)}`).join(" "), theoPath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${xAt(i)},${yAt(p.theo)}`).join(" ");
+      const dots = pts.map((p, i) => `<g><title>${p.fecha}: Real ${cop(p.real)} · Teórico ${cop(p.theo)} · Dif ${cop(p.dif)}</title><circle cx="${xAt(i)}" cy="${yAt(p.theo)}" r="3" fill="#38bdf8" /><circle cx="${xAt(i)}" cy="${yAt(p.real)}" r="3.5" fill="#fb923c" /><text x="${xAt(i)}" y="${h - 4}" text-anchor="middle" fill="#b8aba0" font-size="10">${p.label}</text></g>`).join("");
+      container.innerHTML = `<svg viewBox="0 0 ${w} ${h}" class="w-full min-w-[340px] h-36 select-none"><path d="${theoPath}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3" opacity="0.85" /><path d="${realPath}" fill="none" stroke="#fb923c" stroke-width="2.5" />${dots}</svg>`;
+    }
+
+    function renderReports() {
+      syncPeriodSelects("rep-year", "rep-month", false);
+      const yr = document.getElementById("rep-year").value, mo = document.getElementById("rep-month").value;
+      const allDesc = [...state.days].sort((a, b) => b.id.localeCompare(a.id));
+      const globalLatest = allDesc[0], globalLatestCalc = globalLatest ? calcDay(globalLatest) : { real: 0 };
+      const scopedAllAsc = filterDaysByPeriod([...state.days].sort((a, b) => a.id.localeCompare(b.id)), yr, mo);
+      const scopedAllDesc = [...scopedAllAsc].reverse();
+      const chartAsc = reportRange === "all" ? scopedAllAsc : scopedAllAsc.slice(-Number(reportRange));
+      const latest = scopedAllDesc[0], latestCalc = latest ? calcDay(latest) : { real: 0, efectivo: 0, banco: 0, boldBruto: 0, boldNeto: 0 };
+
+      const totals = scopedAllAsc.reduce((acc, d) => {
+        const c = calcDay(d);
+        acc.ing += c.ventasDia; acc.out += c.salidas; acc.biz += c.gastosNegocio; acc.pers += c.pers; acc.difAbs += Math.abs(c.dif);
+        acc.extIn += c.tercerosExternoIn; acc.extOut += c.tercerosExternoOut; acc.extNet += c.tercerosExternoNeto;
+        acc.vTrf += c.vueltosTransf; acc.vEf += c.vueltosEfec; acc.utilNeta += c.utilNeta;
+        return acc;
+      }, { ing: 0, out: 0, biz: 0, pers: 0, difAbs: 0, extIn: 0, extOut: 0, extNet: 0, vTrf: 0, vEf: 0, utilNeta: 0 });
+      const ratio = totals.ing > 0 ? Math.round((totals.out / totals.ing) * 100) : 0;
+
+      const invVal = Math.max(0, Number(state.inventoryEstimate ?? 1000000) || 0);
+      const invInput = document.getElementById("rep-inv-input");
+      if (invInput && document.activeElement !== invInput) invInput.value = invVal;
+      const rec = getActiveReceivables();
+      const capitalTotal = globalLatestCalc.real + invVal + rec.total;
+      document.getElementById("rep-capital-total").textContent = cop(capitalTotal);
+      document.getElementById("rep-cap-cash").textContent = cop(globalLatestCalc.real);
+      document.getElementById("rep-cap-receivables").textContent = cop(rec.total);
+      const extraBadges = rec.openRefs.map(([ref, net]) => `<span class="px-2.5 py-1 rounded-full bg-coal-950 border border-coal-800">${ref}: <strong class="${net < 0 ? "text-sky-400" : "text-amber-300"} tabular-nums">${net < 0 ? "Por cobrar " : "Por devolver "}${cop(Math.abs(net))}</strong></span>`).join("");
+      document.getElementById("rep-receivables-detail").innerHTML = `<span class="px-2.5 py-1 rounded-full bg-coal-950 border border-coal-800">Silvio: <strong class="text-white tabular-nums">${cop(rec.silvioSaldo)}</strong></span><span class="px-2.5 py-1 rounded-full bg-coal-950 border border-coal-800">Marta: <strong class="text-white tabular-nums">${cop(rec.martaSaldo)}</strong></span><span class="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">Silvana: $0 (cerrado)</span>${extraBadges}`;
+
+      document.getElementById("rep-terceros-net-badge").textContent = `Externo neto: ${totals.extNet >= 0 ? "+" : ""}${cop(totals.extNet)}`;
+      document.getElementById("rep-terceros-summary").innerHTML = `<div class="bg-coal-950/80 border border-coal-800 rounded-xl p-3"><p class="text-[11px] text-[#b8aba0]">Entradas externas (pasamanos)</p><p class="text-sm font-black tabular-nums text-emerald-400 mt-0.5">${cop(totals.extIn)}</p></div><div class="bg-coal-950/80 border border-coal-800 rounded-xl p-3"><p class="text-[11px] text-[#b8aba0]">Salidas externas (pasamanos)</p><p class="text-sm font-black tabular-nums text-rose-400 mt-0.5">${cop(totals.extOut)}</p></div><div class="bg-coal-950/80 border border-coal-800 rounded-xl p-3"><p class="text-[11px] text-[#b8aba0]">Vueltos TRF / EF (restan caja)</p><p class="text-sm font-black tabular-nums text-amber-300 mt-0.5">${cop(totals.vTrf)} / ${cop(totals.vEf)}</p></div>`;
+
+      const periodLabel = [mo !== "all" ? MONTH_NAMES[mo] : null, yr !== "all" ? yr : null].filter(Boolean).join(" ") || "Histórico";
+      document.getElementById("rep-kpis").innerHTML = `<div class="bg-coal-900 border border-coal-700/70 rounded-2xl p-3"><p class="text-[11px] text-[#b8aba0]">Días (${periodLabel})</p><p class="text-lg font-black tabular-nums">${scopedAllAsc.length}</p></div><div class="bg-coal-900 border border-coal-700/70 rounded-2xl p-3"><p class="text-[11px] text-[#b8aba0]">Ventas corte</p><p class="text-lg font-black tabular-nums text-emerald-400">${cop(totals.ing)}</p></div><div class="bg-coal-900 border border-coal-700/70 rounded-2xl p-3"><p class="text-[11px] text-[#b8aba0]">Salidas op. (${ratio}%)</p><p class="text-lg font-black tabular-nums text-rose-400">${cop(totals.out)}</p></div><div class="bg-coal-900 border border-coal-700/70 rounded-2xl p-3"><p class="text-[11px] text-[#b8aba0]">Cierre corte</p><p class="text-lg font-black tabular-nums text-bbq-400">${cop(latestCalc.real)}</p></div>`;
+
+      const scopedNet = chartAsc.reduce((s, d) => s + calcDay(d).utilNeta, 0);
+      const pill = document.getElementById("rep-net-pill");
+      pill.textContent = `Utilidad neta: ${scopedNet >= 0 ? "+" : ""}${cop(scopedNet)}`;
+      pill.className = `px-2.5 py-0.5 rounded-full text-xs font-extrabold tabular-nums ${scopedNet >= 0 ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30" : "bg-rose-500/15 text-rose-300 border border-rose-500/30"}`;
+      document.getElementById("rep-chart-sub").textContent = `${periodLabel} · ${chartAsc.length} días · Vueltos restan utilidad y caja`;
+      document.getElementById("rep-diff-summary").textContent = `Descuadre corte: ${cop(totals.difAbs)}`;
+
+      renderReportsChart(chartAsc);
+      renderCashLineChart(chartAsc);
+
+      document.getElementById("rep-month-table").innerHTML = scopedAllDesc.length
+        ? scopedAllDesc.map(d => { const c = calcDay(d); return `<tr><td class="py-1.5 pr-2 font-bold">${d.fecha}</td><td class="py-1.5 px-2 text-right">${cop(c.teorico)}</td><td class="py-1.5 px-2 text-right">${cop(c.real)}</td><td class="py-1.5 px-2 text-right font-extrabold ${c.dif === 0 ? "text-emerald-400" : "text-amber-300"}">${c.dif >= 0 ? "+" : ""}${cop(c.dif)}</td><td class="py-1.5 pl-2 text-right text-[#b8aba0]">${c.effectiveStatus}</td></tr>`; }).join("")
+        : `<tr><td colspan="5" class="py-4 text-center text-[#b8aba0]">Sin días en este período.</td></tr>`;
+
+      const bizPct = totals.out > 0 ? Math.round((totals.biz / totals.out) * 100) : 0, persPct = totals.out > 0 ? Math.max(0, 100 - bizPct) : 0;
+      document.getElementById("rep-biz-personal").innerHTML = `<div class="space-y-1"><div class="flex justify-between"><span>Negocio (compras, nómina, otros, vueltos)</span><strong class="tabular-nums text-bbq-400">${bizPct}% · ${cop(totals.biz)}</strong></div><div class="h-2 rounded-full bg-coal-950 overflow-hidden"><div class="h-full bg-bbq-500" style="width:${bizPct}%"></div></div></div><div class="space-y-1"><div class="flex justify-between"><span>Personales reales</span><strong class="tabular-nums text-sky-400">${persPct}% · ${cop(totals.pers)}</strong></div><div class="h-2 rounded-full bg-coal-950 overflow-hidden"><div class="h-full bg-sky-400" style="width:${persPct}%"></div></div></div>`;
+
+      const liqTotal = Math.max(1, latestCalc.efectivo + latestCalc.banco + latestCalc.boldNeto), efPct = Math.round((latestCalc.efectivo / liqTotal) * 100), baPct = Math.round((latestCalc.banco / liqTotal) * 100), boPct = Math.max(0, 100 - efPct - baPct), boldFee = Math.max(0, latestCalc.boldBruto - latestCalc.boldNeto);
+      document.getElementById("rep-liquidity").innerHTML = `<div class="h-2.5 w-full rounded-full bg-coal-950 overflow-hidden flex"><div class="bg-emerald-400" style="width:${efPct}%"></div><div class="bg-sky-400" style="width:${baPct}%"></div><div class="bg-amber-300" style="width:${boPct}%"></div></div><div class="flex justify-between text-[11px]"><span class="text-emerald-400">Efectivo ${efPct}% (${cop(latestCalc.efectivo)})</span><span class="text-sky-400">Banco ${baPct}% (${cop(latestCalc.banco)})</span></div><div class="flex justify-between text-[11px]"><span class="text-amber-300">Bold neto: ${cop(latestCalc.boldNeto)}</span><span class="text-[#b8aba0]">Desc. est.: ${cop(boldFee)}</span></div>`;
+
+      const medioTotals = { Efectivo: 0, Transferencia: 0, "Tarjeta de débito": 0, Bold: 0 };
+      scopedAllAsc.forEach(d => ["compras", "nomina", "otrosGastos", "personales"].forEach(b => (d[b] || []).forEach(mov => { if (mov.medio === "Mixto") { medioTotals.Efectivo += Number(mov.montoEfectivo) || 0; medioTotals.Transferencia += Number(mov.montoTransferencia) || 0; } else { const key = mov.medio || "Efectivo"; medioTotals[key] = (medioTotals[key] || 0) + (Number(mov.monto) || 0); } })));
+      document.getElementById("rep-medios").innerHTML = [["Efectivo", medioTotals.Efectivo, "text-emerald-400"], ["Transferencia", medioTotals.Transferencia, "text-sky-400"], ["Tarjeta de débito", medioTotals["Tarjeta de débito"], "text-purple-300"], ["Bold", medioTotals.Bold, "text-amber-300"]].map(([label, val, cls]) => `<div class="bg-coal-950/80 border border-coal-800 rounded-xl p-2.5"><p class="text-[11px] text-[#b8aba0]">${label}</p><p class="text-sm font-black tabular-nums ${cls} mt-0.5">${cop(val)}</p></div>`).join("");
+
+      const wdOrder = [1, 2, 3, 4, 5, 6, 0], wdNames = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"], wdAcc = Array.from({ length: 7 }, () => ({ n: 0, ing: 0, out: 0 }));
+      scopedAllAsc.forEach(d => { const c = calcDay(d), dow = parseIsoDate(d.id).getUTCDay(); wdAcc[dow].n++; wdAcc[dow].ing += c.ventasDia; wdAcc[dow].out += c.salidas; });
+      document.getElementById("rep-weekday").innerHTML = wdOrder.map(dow => { const a = wdAcc[dow]; return `<div class="bg-coal-950/80 border border-coal-800 rounded-xl p-2 space-y-1"><p class="font-extrabold text-bbq-400">${wdNames[dow]} <span class="text-[10px] text-[#b8aba0]">(${a.n})</span></p><p class="text-[10px] text-emerald-400 tabular-nums">In ${cop(a.n ? Math.round(a.ing / a.n) : 0)}</p><p class="text-[10px] text-rose-400 tabular-nums">Out ${cop(a.n ? Math.round(a.out / a.n) : 0)}</p></div>`; }).join("");
+
+      const alerts = scopedAllDesc.map(d => ({ d, c: calcDay(d) })).filter(x => x.c.dif !== 0 || x.c.effectiveStatus !== "cerrado" || x.c.missingMotivo || x.c.missing4xBankCheck);
+      document.getElementById("rep-alerts-count").textContent = `${alerts.length} alertas`;
+      document.getElementById("rep-alerts").innerHTML = alerts.length ? alerts.slice(0, 10).map(({ d, c }) => `<div class="py-2 flex items-center justify-between gap-2"><span><strong>${d.fecha} ${d.id.slice(0, 4)}</strong> · ${c.effectiveStatus}${d.ajusteMotivo ? ` · ${d.ajusteMotivo}` : ""}</span><span class="font-extrabold tabular-nums ${c.dif !== 0 ? "text-amber-300" : "text-sky-300"}">${c.dif !== 0 ? `Dif ${c.dif >= 0 ? "+" : ""}${cop(c.dif)}` : c.effectiveStatus}</span></div>`).join("") : `<p class="py-2 text-emerald-400 font-semibold">Todo conciliado y cerrado (Dif $0).</p>`;
+
+      const catMap = {}; let catTotal = 0;
+      scopedAllAsc.forEach(d => ["compras", "nomina", "otrosGastos", "personales"].forEach(b => (d[b] || []).forEach(mov => { const k = mov.cat || "General", amt = Number(mov.monto) || 0; catMap[k] = (catMap[k] || 0) + amt; catTotal += amt; })));
+      document.getElementById("rep-cat-total").textContent = cop(catTotal);
+      const catEntries = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+      document.getElementById("rep-cats").innerHTML = catEntries.length ? catEntries.map(([k, v]) => { const pct = catTotal > 0 ? Math.round((v / catTotal) * 100) : 0; return `<div class="space-y-1"><div class="flex items-center justify-between gap-2"><span class="font-semibold truncate">${k}</span><span class="tabular-nums text-[#b8aba0] shrink-0">${pct}% · <strong class="text-white">${cop(v)}</strong></span></div><div class="h-1.5 w-full rounded-full bg-coal-950 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-bbq-500 to-amber-400" style="width:${pct}%"></div></div></div>`; }).join("") : `<p class="text-[#b8aba0]">Sin gastos categorizados en este corte.</p>`;
+
+      document.getElementById("rep-days").innerHTML = scopedAllDesc.length
+        ? scopedAllDesc.map(d => { const c = calcDay(d); return `<div class="py-2 flex items-center justify-between gap-2"><div class="min-w-0"><p class="font-bold truncate">${d.fecha} ${d.id.slice(0, 4)}</p><p class="text-[11px] text-[#b8aba0]">${c.effectiveStatus} · Utilidad neta ${c.utilNeta >= 0 ? "+" : ""}${cop(c.utilNeta)}</p></div><strong class="tabular-nums shrink-0">${cop(c.real)}</strong></div>`; }).join("")
+        : `<p class="py-4 text-center text-[#b8aba0]">Sin días en este corte.</p>`;
+
+      lastRangeSummaryText = [`Sammy's BBQ — Corte ${periodLabel}`, `Ventas: ${cop(totals.ing)} · Salidas op.: ${cop(totals.out)} (${ratio}%)`, `Utilidad neta: ${cop(totals.utilNeta)} · Vueltos: ${cop(totals.vTrf + totals.vEf)}`, `Capital operativo est.: ${cop(capitalTotal)}`].join("\n");
+    }
+
+    function copyRangeReport() { if (!lastRangeSummaryText) renderReports(); navigator.clipboard?.writeText(lastRangeSummaryText).then(() => showToast("Corte copiado")).catch(() => showToast("No se pudo copiar")); }
+    function renderCategoryChips(bucket, targetId) { const base = BASE_CATEGORIES[bucket] || [], custom = (state.customCategories && state.customCategories[bucket]) || []; document.getElementById(targetId).innerHTML = [...base.map(c => `<span class="px-2.5 py-1 rounded-xl text-[11px] bg-coal-950 border border-coal-700/70 text-[#b8aba0]">${c}</span>`), ...custom.map(c => `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] bg-bbq-500/15 border border-bbq-500/40 text-bbq-400 font-bold">${c}<button type="button" onclick="removeCustomCategory('${bucket}','${c.replace(/'/g, "\\'")}')" class="text-rose-300 ml-0.5">✕</button></span>`)].join(""); }
+    function renderSettings() { const custom = normalizeCustomCategories(state.customCategories); const years = getAvailableYears(); document.getElementById("storage-info").textContent = `Días: ${state.days.length} · Años: ${years.join(", ")} · Activo: ${state.currentId} · Categorías extra: ${custom.otrosGastos.length + custom.personales.length}`; renderCategoryChips("otrosGastos", "cfg-otros-list"); renderCategoryChips("personales", "cfg-pers-list"); }
+
+    function copyDaySummary() {
+      const d = getDay(), c = calcDay(d);
+      const txt = [
+        `Sammy's BBQ — ${d.fecha} ${d.id.slice(0, 4)} (${d.dia}) · ${c.effectiveStatus}`,
+        `Saldo inicial: ${cop(c.saldoInicial)}`,
+        `Ventas que entraron: ${cop(c.ventasDia)}`,
+        `Gastos del negocio (incl. vueltos): ${cop(c.gastosNegocio)}`,
+        `Gastos personales: ${cop(c.pers)}`,
+        `Utilidad antes de personales: ${cop(c.utilAntesPersonales)}`,
+        `Utilidad neta: ${cop(c.utilNeta)}`,
+        `Saldo teórico: ${cop(c.teorico)}`,
+        `Saldo real: ${cop(c.real)} (EF ${cop(c.efectivo)} + Banco ${cop(c.banco)})`,
+        `Diferencia: ${c.dif >= 0 ? "+" : ""}${cop(c.dif)}${d.ajusteMotivo ? ` (${d.ajusteMotivo})` : ""}`
+      ].join("\n");
+      navigator.clipboard?.writeText(txt).then(() => showToast("Resumen del día copiado")).catch(() => showToast("No se pudo copiar"));
+    }
+
+    function exportJson() { const blob = new Blob([JSON.stringify({ currentId: state.currentId, days: state.days, customCategories: normalizeCustomCategories(state.customCategories), inventoryEstimate: state.inventoryEstimate }, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `bitacora-sammys-${state.currentId}.json`; a.click(); URL.revokeObjectURL(url); showToast("JSON exportado"); }
+    function importJson(ev) { const file = ev.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { try { const parsed = JSON.parse(reader.result); if (!Array.isArray(parsed.days) || !parsed.days.length) return showToast("JSON inválido"); state = { currentId: parsed.currentId || parsed.days[parsed.days.length - 1].id, days: normalizeDays(parsed.days), customCategories: normalizeCustomCategories(parsed.customCategories), inventoryEstimate: Number(parsed.inventoryEstimate ?? state.inventoryEstimate ?? 1000000) || 0 }; persist(); renderAll(); syncCategoryOptions(); toggleTercerosFields(); toggleVueltoFields(); showToast("Respaldo importado"); } catch (e) { showToast("Error leyendo JSON"); } }; reader.readAsText(file); }
+    function restoreBaseDays() { state = { currentId: "2026-12-24", days: buildBaseDays(), customCategories: normalizeCustomCategories(state.customCategories), inventoryEstimate: state.inventoryEstimate ?? 1000000 }; persist(); renderAll(); syncCategoryOptions(); toggleTercerosFields(); toggleVueltoFields(); showToast("Base cargada"); }
+    function resetAllData() { localStorage.removeItem(STORAGE_KEY); LEGACY_KEYS.forEach(k => localStorage.removeItem(k)); state = { currentId: "2026-12-24", days: buildBaseDays(), customCategories: defaultCustomCategories(), inventoryEstimate: 1000000 }; persist(); renderAll(); syncCategoryOptions(); toggleTercerosFields(); toggleVueltoFields(); showToast("Datos reiniciados"); }
+    function renderAll() { renderAlertsBanner(); renderHeader(); renderDashboard(); renderRegistro(); renderGastos(); renderHistory(); renderReports(); renderSettings(); }
+
+    syncCategoryOptions();
+    toggleTercerosFields();
+    toggleVueltoFields();
+    syncPeriodSelects("rep-year", "rep-month", true);
+    syncPeriodSelects("hist-year", "hist-month", false);
+    renderAll();
+  </script>
+</body>
+</html>
